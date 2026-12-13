@@ -1,0 +1,102 @@
+{% extends "dashboard/admin_layout.html" %}
+
+{% block title %}Complaint Map | ParkCare Admin{% endblock %}
+{% block admin_page_title %}Complaint GPS Map{% endblock %}
+{% block admin_page_subtitle %}All citizen complaints with valid GPS coordinates colored by status{% endblock %}
+
+{% block admin_extra_head %}
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
+{% endblock %}
+
+{% block admin_content %}
+<div class="gis-card p-3 p-md-4 mb-4">
+    <div class="d-flex flex-column flex-lg-row justify-content-between align-items-lg-center gap-3 mb-3">
+        <div>
+            <h1 class="h5 fw-bold text-slate-900 mb-1">
+                <i class="fa-solid fa-map-location-dot text-forest me-2"></i>All Geotagged Complaints ({{ complaint_markers|length }})
+            </h1>
+            <p class="small text-muted mb-0">
+                Click any marker to inspect Complaint ID, Category, Priority, Status, and open full triage details.
+            </p>
+        </div>
+
+        <div class="d-flex flex-wrap gap-2 align-items-center">
+            <form id="adminMapSearchForm" class="d-flex gap-1" role="search">
+                <input
+                    type="search"
+                    id="adminMapSearchInput"
+                    class="form-control form-control-sm"
+                    placeholder="Search ID, park, or place..."
+                    aria-label="Search complaint map"
+                >
+                <button type="submit" class="btn btn-forest btn-sm">Search</button>
+            </form>
+
+            <select id="adminMapStatusFilter" class="form-select form-select-sm" style="width: 150px;" aria-label="Filter markers by status">
+                <option value="">All Statuses</option>
+                {% for st in statuses %}
+                <option value="{{ st }}">{{ st }}</option>
+                {% endfor %}
+            </select>
+
+            <button type="button" id="adminMapLocateBtn" class="btn btn-outline-forest btn-sm">
+                <i class="bi bi-crosshair me-1"></i>Current Location
+            </button>
+
+            <div class="btn-group btn-group-sm" role="group" aria-label="Zoom controls">
+                <button type="button" id="adminMapZoomIn" class="btn btn-light border" title="Zoom in">+</button>
+                <button type="button" id="adminMapZoomOut" class="btn btn-light border" title="Zoom out">&minus;</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="adminComplaintMapView" class="rounded-3 border" style="height: 500px; width: 100%;"></div>
+
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mt-3 small text-muted">
+        <span id="adminMapStatusText">
+            Showing {{ complaint_markers|length }} geotagged complaint(s) and {{ parks|length }} municipal parks.
+        </span>
+        <div class="d-flex flex-wrap gap-3">
+            <span><i class="bi bi-circle-fill me-1" style="color: #d97706;"></i>Submitted / Pending</span>
+            <span><i class="bi bi-circle-fill me-1" style="color: #0284c7;"></i>Verified</span>
+            <span><i class="bi bi-circle-fill me-1" style="color: #6366f1;"></i>Assigned</span>
+            <span><i class="bi bi-circle-fill me-1" style="color: #2563eb;"></i>In Progress</span>
+            <span><i class="bi bi-circle-fill me-1" style="color: #16a34a;"></i>Resolved / Closed</span>
+            <span><i class="bi bi-circle-fill me-1" style="color: #dc2626;"></i>Rejected</span>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+<script src="{{ url_for('static', filename='js/parkcare_map.js') }}"></script>
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+    if (!window.ParkCareMap) {
+        return;
+    }
+    window.ParkCareMap.initInteractiveMap({
+        elementId: "adminComplaintMapView",
+        parks: {{ parks|tojson }},
+        complaints: {{ complaint_markers|tojson }},
+        zoomInId: "adminMapZoomIn",
+        zoomOutId: "adminMapZoomOut",
+        locateBtnId: "adminMapLocateBtn",
+        searchFormId: "adminMapSearchForm",
+        searchInputId: "adminMapSearchInput",
+        statusFilterId: "adminMapStatusFilter",
+        statusTextId: "adminMapStatusText",
+        renderPopup: (item, esc) =>
+            `<div class="small">` +
+            `<strong class="text-success">${esc(item.complaint_number)}</strong><br>` +
+            `<strong>${esc(item.title)}</strong><br>` +
+            `Park: ${esc(item.park_name)}<br>` +
+            `Category: ${esc(item.category)}<br>` +
+            `Priority: <strong>${esc(item.priority)}</strong> &middot; Status: <strong>${esc(item.status)}</strong><br>` +
+            `<a href="/admin/complaints/${item.id}" class="fw-semibold">View Complaint Details</a>` +
+            `</div>`
+    });
+});
+</script>
+{% endblock %}

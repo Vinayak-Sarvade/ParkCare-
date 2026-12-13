@@ -1,0 +1,70 @@
+<div id="lumourSplash" role="status" aria-live="polite" aria-label="LUMOUR starting up">
+    <div class="lumour-splash-inner">
+        <!-- 2D Vector 3-Ring Liquid Orb Loader -->
+        <div class="lumour-rings-track" aria-hidden="true">
+            <svg
+                class="lumour-vector-svg"
+                viewBox="0 0 200 56"
+                width="200"
+                height="56"
+                xmlns="http://www.w3.org/2000/svg"
+            >
+                <defs>
+                    <linearGradient id="lumourOrbGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                        <stop offset="0%" stop-color="#00D4FF" />
+                        <stop offset="100%" stop-color="#00F5D4" />
+                    </linearGradient>
+                    <filter id="lumourOrbHalo" x="-60%" y="-60%" width="220%" height="220%">
+                        <feGaussianBlur stdDeviation="3.5" result="blur" />
+                        <feMerge>
+                            <feMergeNode in="blur" />
+                            <feMergeNode in="SourceGraphic" />
+                        </feMerge>
+                    </filter>
+                    <filter id="lumourLiquidGoo" x="-50%" y="-50%" width="200%" height="200%">
+                        <feGaussianBlur in="SourceGraphic" stdDeviation="2.6" result="blur" />
+                        <feColorMatrix
+                            in="blur"
+                            mode="matrix"
+                            values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 22 -8"
+                            result="goo"
+                        />
+                        <feComposite in="SourceGraphic" in2="goo" operator="atop" />
+                    </filter>
+                </defs>
+
+                <!-- Three evenly spaced hollow electric-cyan circular rings -->
+                <circle class="lumour-vec-ring lumour-ring-1" cx="40" cy="28" r="17" />
+                <circle class="lumour-vec-ring lumour-ring-2" cx="100" cy="28" r="17" />
+                <circle class="lumour-vec-ring lumour-ring-3" cx="160" cy="28" r="17" />
+
+                <!-- Glowing cyan-to-aqua liquid orb with organic teardrop trail -->
+                <g filter="url(#lumourOrbHalo)">
+                    <g filter="url(#lumourLiquidGoo)">
+                        <ellipse
+                            class="lumour-vec-orb-core"
+                            cx="40"
+                            cy="28"
+                            rx="12.5"
+                            ry="12.5"
+                            fill="url(#lumourOrbGrad)"
+                        />
+                        <circle
+                            class="lumour-vec-orb-tail"
+                            cx="40"
+                            cy="28"
+                            r="8.5"
+                            fill="url(#lumourOrbGrad)"
+                        />
+                    </g>
+                </g>
+            </svg>
+        </div>
+
+        <!-- Brand Wordmark & Status -->
+        <div class="lumour-brand-group">
+            <h1 class="lumour-wordmark">LUMOUR</h1>
+            <p class="lumour-subtitle">STARTING UP...</p>
+        </div>
+    </div>
+</div>

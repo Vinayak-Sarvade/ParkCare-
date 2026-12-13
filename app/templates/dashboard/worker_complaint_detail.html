@@ -1,0 +1,260 @@
+{% extends "dashboard/worker_layout.html" %}
+
+{% block title %}Task {{ complaint.complaint_number }} | ParkCare Worker{% endblock %}
+
+{% block extra_head %}
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
+{% endblock %}
+
+{% block worker_content %}
+<div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-2 mb-4">
+    <div>
+        <a href="{{ url_for('worker.dashboard') }}" class="btn btn-outline-forest btn-sm mb-2">
+            <i class="bi bi-arrow-left me-1"></i>Back to Dashboard
+        </a>
+        <div class="d-flex align-items-center gap-2 flex-wrap">
+            <h1 class="h3 fw-bold text-forest mb-0">{{ complaint.complaint_number }}</h1>
+            <span class="badge status-badge status-{{ complaint.status|lower|replace(' ', '-') }} px-3 py-2">
+                {{ complaint.status }}
+            </span>
+            <span class="badge priority-badge priority-{{ complaint.priority|lower }} px-3 py-2">
+                Priority: {{ complaint.priority }}
+            </span>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <!-- Left Column: Complaint Info, Photos, Map & History -->
+    <div class="col-12 col-xl-7 d-flex flex-column gap-4">
+        <div class="parkcare-card p-4">
+            <h2 class="h5 fw-bold text-forest mb-2">{{ complaint.title }}</h2>
+            <p class="text-dark mb-4">{{ complaint.description }}</p>
+
+            <div class="row g-3 small text-forest-muted">
+                <div class="col-sm-6">
+                    <div><strong class="text-forest">Category:</strong> {{ complaint.category }}</div>
+                    <div>
+                        <strong class="text-forest">Park Location:</strong>
+                        {{ complaint.resolved_park_name }}{% if complaint.park %} ({{ complaint.park.location }}){% endif %}
+                    </div>
+                    {% if complaint.location_note %}
+                    <div><strong class="text-forest">Landmark:</strong> {{ complaint.location_note }}</div>
+                    {% endif %}
+                </div>
+                <div class="col-sm-6">
+                    <div><strong class="text-forest">Assigned Date:</strong> {{ assignment.assigned_at.strftime('%Y-%m-%d %H:%M UTC') }}</div>
+                    <div><strong class="text-forest">Task Status:</strong> {{ assignment.assignment_status }}</div>
+                    <div>
+                        <strong class="text-forest">GPS Coordinates:</strong>
+                        {% if complaint.latitude is not none and complaint.longitude is not none %}
+                            {{ "%.6f"|format(complaint.latitude) }}, {{ "%.6f"|format(complaint.longitude) }}
+                        {% else %}
+                            Not provided
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+
+            {% if assignment.notes %}
+            <div class="mt-3 pt-3 border-top small">
+                <strong class="text-forest">Admin Assignment Instructions:</strong>
+                <span class="text-forest-muted">{{ assignment.notes }}</span>
+            </div>
+            {% endif %}
+        </div>
+
+        <div class="row g-4">
+            <div class="col-12 col-md-6">
+                <div class="parkcare-card p-4 h-100">
+                    <h2 class="h6 fw-bold text-forest text-uppercase mb-3">Citizen Uploaded Photo</h2>
+                    {% if complaint.image_filename %}
+                    <div class="border rounded-3 p-2 bg-light text-center">
+                        <img
+                            src="{{ url_for('worker.uploaded_image', filename=complaint.image_filename) }}"
+                            alt="Citizen complaint photo"
+                            class="img-fluid rounded-2"
+                            style="max-height: 220px; object-fit: contain;"
+                        >
+                    </div>
+                    {% else %}
+                    <p class="small text-forest-muted mb-0">No complaint photo was uploaded.</p>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="col-12 col-md-6">
+                <div class="parkcare-card p-4 h-100">
+                    <div class="d-flex justify-content-between align-items-center gap-2 mb-2">
+                        <h2 class="h6 fw-bold text-forest text-uppercase mb-0">Park &amp; GPS Location</h2>
+                        {% if google_maps_url %}
+                        <a
+                            href="{{ google_maps_url }}"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            class="btn btn-outline-forest btn-sm py-0 px-2"
+                        >
+                            <i class="bi bi-sign-turn-right-fill me-1"></i>Navigate in Google Maps
+                        </a>
+                        {% endif %}
+                    </div>
+                    <div id="workerComplaintMap" class="rounded-3 border" style="height: 210px; width: 100%;"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Status History -->
+        <div class="parkcare-card p-4">
+            <h2 class="h5 fw-bold text-forest mb-3">Status History</h2>
+            {% if complaint.status_history %}
+            <div class="list-group list-group-flush small">
+                {% for entry in complaint.status_history %}
+                <div class="list-group-item px-0 py-2">
+                    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+                        <span class="badge status-badge status-{{ entry.new_status|lower|replace(' ', '-') }}">
+                            {{ entry.new_status }}
+                        </span>
+                        <span class="text-forest-muted">
+                            {{ entry.created_at.strftime('%Y-%m-%d %H:%M UTC') }}
+                        </span>
+                    </div>
+                    {% if entry.note %}
+                    <div class="text-forest-muted mt-1">{{ entry.note }}</div>
+                    {% endif %}
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <p class="small text-forest-muted mb-0">No history entries yet.</p>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Right Column: Worker Action Controls -->
+    <div class="col-12 col-xl-5 d-flex flex-column gap-4">
+        <div class="parkcare-card p-4">
+            <h2 class="h5 fw-bold text-forest mb-3">Task Actions</h2>
+
+            {% if assignment.assignment_status == 'Assigned' and complaint.status == 'Assigned' %}
+            <form method="post" action="{{ url_for('worker.accept_task', complaint_id=complaint.id) }}" class="mb-2">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button type="submit" class="btn btn-outline-success w-100">
+                    <i class="bi bi-hand-thumbs-up me-1"></i>Accept Task
+                </button>
+            </form>
+            {% endif %}
+
+            {% if assignment.assignment_status in ('Assigned', 'Accepted') and complaint.status == 'Assigned' %}
+            <form method="post" action="{{ url_for('worker.start_work', complaint_id=complaint.id) }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button type="submit" class="btn btn-forest w-100">
+                    <i class="bi bi-play-fill me-1"></i>Start Work
+                </button>
+            </form>
+            {% endif %}
+
+            {% if assignment.assignment_status == 'Accepted' %}
+            <div class="alert alert-info small py-2 mt-3 mb-0">
+                Task accepted. Click <strong>Start Work</strong> when you begin on-site repairs.
+            </div>
+            {% endif %}
+
+            {% if assignment.assignment_status == 'Completed' or complaint.status in ('Resolved', 'Closed') %}
+            <div class="alert alert-success small mb-0">
+                <strong>Completed!</strong> This complaint has been marked as <strong>{{ complaint.status }}</strong>.
+            </div>
+            {% endif %}
+        </div>
+
+        <!-- Mark as Resolved Form (Completion Photo + Notes) -->
+        {% if assignment.assignment_status == 'In Progress' and complaint.status == 'In Progress' %}
+        <div id="resolveSection" class="parkcare-card p-4">
+            <h2 class="h5 fw-bold text-forest mb-2">
+                <i class="bi bi-check2-circle me-2"></i>Complete &amp; Resolve Task
+            </h2>
+            <p class="small text-forest-muted mb-3">
+                Submit field completion notes and optionally upload a photo of the completed repair.
+            </p>
+
+            <form
+                method="post"
+                action="{{ url_for('worker.resolve_task', complaint_id=complaint.id) }}"
+                enctype="multipart/form-data"
+            >
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+                <div class="mb-3">
+                    <label for="completion_notes" class="form-label small fw-semibold text-forest">
+                        Completion Notes <span class="text-danger">*</span>
+                    </label>
+                    <textarea
+                        class="form-control form-control-sm"
+                        id="completion_notes"
+                        name="completion_notes"
+                        rows="4"
+                        minlength="5"
+                        maxlength="2000"
+                        placeholder="Describe the repair work completed on-site..."
+                        required
+                    ></textarea>
+                </div>
+
+                <div class="mb-3">
+                    <label for="completion_image" class="form-label small fw-semibold text-forest">
+                        Completion Photograph (JPG, JPEG, PNG, WEBP &mdash; max 5 MB)
+                    </label>
+                    <input
+                        type="file"
+                        class="form-control form-control-sm"
+                        id="completion_image"
+                        name="completion_image"
+                        accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp"
+                    >
+                </div>
+
+                <button type="submit" class="btn btn-success w-100">
+                    <i class="bi bi-check-circle-fill me-1"></i>Mark as Resolved
+                </button>
+            </form>
+        </div>
+        {% elif assignment.completion_notes or assignment.completion_image_filename %}
+        <div class="parkcare-card p-4">
+            <h2 class="h5 fw-bold text-forest mb-3">Submitted Completion Proof</h2>
+            {% if assignment.completion_notes %}
+            <p class="small text-dark mb-3">{{ assignment.completion_notes }}</p>
+            {% endif %}
+            {% if assignment.completion_image_filename %}
+            <div class="border rounded-3 p-2 bg-light text-center">
+                <img
+                    src="{{ url_for('worker.uploaded_image', filename=assignment.completion_image_filename) }}"
+                    alt="Completion proof"
+                    class="img-fluid rounded-2"
+                    style="max-height: 220px; object-fit: contain;"
+                >
+            </div>
+            {% endif %}
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+    const mapEl = document.getElementById("workerComplaintMap");
+    if (!mapEl || typeof L === "undefined") {
+        return;
+    }
+    const lat = {{ map_lat if map_lat is not none else 40.7829 }};
+    const lng = {{ map_lng if map_lng is not none else -73.9654 }};
+    const map = L.map("workerComplaintMap").setView([lat, lng], 15);
+    L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+        maxZoom: 19,
+        attribution: "&copy; OpenStreetMap"
+    }).addTo(map);
+    L.marker([lat, lng]).addTo(map).bindPopup("{{ complaint.complaint_number }} &mdash; {{ complaint.resolved_park_name }}");
+});
+</script>
+{% endblock %}

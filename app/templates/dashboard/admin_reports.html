@@ -1,0 +1,132 @@
+{% extends "dashboard/admin_layout.html" %}
+
+{% block title %}Reports &amp; Export | ParkCare Admin{% endblock %}
+{% block admin_page_title %}Operational Reports{% endblock %}
+{% block admin_page_subtitle %}Filter municipal complaint logs, print reports, and export live CSV files{% endblock %}
+
+{% block admin_content %}
+<div class="d-none d-print-block mb-3 pb-2 border-bottom">
+    <h1 class="h4 fw-bold text-slate-900 mb-1">ParkCare Operational Complaint Report</h1>
+    <div class="small text-muted">Matched Records: {{ complaints|length }} | Generated from Live SQLite Database</div>
+</div>
+
+<div class="gis-card p-3 p-md-4 mb-4 no-print">
+    <form method="get" action="{{ url_for('admin.reports') }}" class="row g-3 align-items-end">
+        <div class="col-6 col-md-2">
+            <label for="repStart" class="form-label small fw-semibold text-slate-900 mb-1">From Date</label>
+            <input type="date" id="repStart" name="start_date" value="{{ filters.start_date }}" class="form-control form-control-sm">
+        </div>
+        <div class="col-6 col-md-2">
+            <label for="repEnd" class="form-label small fw-semibold text-slate-900 mb-1">To Date</label>
+            <input type="date" id="repEnd" name="end_date" value="{{ filters.end_date }}" class="form-control form-control-sm">
+        </div>
+        <div class="col-6 col-md-2">
+            <label for="repMonth" class="form-label small fw-semibold text-slate-900 mb-1">Month</label>
+            <select id="repMonth" name="month" class="form-select form-select-sm">
+                <option value="">All Months</option>
+                {% for m_num, m_name in [(1,'Jan'),(2,'Feb'),(3,'Mar'),(4,'Apr'),(5,'May'),(6,'Jun'),(7,'Jul'),(8,'Aug'),(9,'Sep'),(10,'Oct'),(11,'Nov'),(12,'Dec')] %}
+                <option value="{{ m_num }}" {% if filters.month == m_num|string %}selected{% endif %}>{{ m_name }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="col-6 col-md-2">
+            <label for="repYear" class="form-label small fw-semibold text-slate-900 mb-1">Year</label>
+            <select id="repYear" name="year" class="form-select form-select-sm">
+                <option value="">All Years</option>
+                {% for yr in years %}
+                <option value="{{ yr }}" {% if filters.year == yr|string %}selected{% endif %}>{{ yr }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="col-6 col-md-2">
+            <label for="repPark" class="form-label small fw-semibold text-slate-900 mb-1">Park</label>
+            <select id="repPark" name="park_id" class="form-select form-select-sm">
+                <option value="">All Parks</option>
+                {% for park in parks %}
+                <option value="{{ park.id }}" {% if filters.park_id == park.id|string %}selected{% endif %}>{{ park.name }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="col-6 col-md-2">
+            <label for="repCategory" class="form-label small fw-semibold text-slate-900 mb-1">Category</label>
+            <select id="repCategory" name="category" class="form-select form-select-sm">
+                <option value="">All Categories</option>
+                {% for cat in categories %}
+                <option value="{{ cat }}" {% if filters.category == cat %}selected{% endif %}>{{ cat }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="col-6 col-md-3">
+            <label for="repStatus" class="form-label small fw-semibold text-slate-900 mb-1">Status</label>
+            <select id="repStatus" name="status" class="form-select form-select-sm">
+                <option value="">All Statuses</option>
+                {% for st in statuses %}
+                <option value="{{ st }}" {% if filters.status == st %}selected{% endif %}>{{ st }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="col-6 col-md-3">
+            <label for="repPriority" class="form-label small fw-semibold text-slate-900 mb-1">Priority</label>
+            <select id="repPriority" name="priority" class="form-select form-select-sm">
+                <option value="">All Priorities</option>
+                {% for pr in priorities %}
+                <option value="{{ pr }}" {% if filters.priority == pr %}selected{% endif %}>{{ pr }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="col-12 col-md-6 d-flex flex-wrap gap-2 justify-content-md-end align-items-center">
+            <span class="small text-muted me-auto">{{ complaints|length }} record(s) matched</span>
+            <a href="{{ url_for('admin.reports') }}" class="btn btn-light border btn-sm">Reset</a>
+            <button type="submit" class="btn btn-royal btn-sm px-3">Filter Report</button>
+            <a
+                href="{{ url_for('admin.export_reports_csv', q=filters.q, category=filters.category, status=filters.status, priority=filters.priority, park_id=filters.park_id, start_date=filters.start_date, end_date=filters.end_date, month=filters.month, year=filters.year) }}"
+                class="btn btn-success btn-sm px-3"
+            >
+                <i class="fa-solid fa-download me-1"></i>Export CSV
+            </a>
+            <button type="button" class="btn btn-outline-secondary btn-sm px-3" onclick="window.print()">
+                <i class="fa-solid fa-print me-1"></i>Print Report
+            </button>
+        </div>
+    </form>
+</div>
+
+<div class="gis-card overflow-hidden">
+    {% if complaints %}
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-light small text-muted text-uppercase">
+                <tr>
+                    <th class="ps-4">Complaint ID</th>
+                    <th>Citizen</th>
+                    <th>Park</th>
+                    <th>Category</th>
+                    <th>Priority</th>
+                    <th>Status</th>
+                    <th>Submitted</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in complaints %}
+                <tr>
+                    <td class="ps-4 fw-semibold text-royal">
+                        <a href="{{ url_for('admin.complaint_detail', complaint_id=item.id) }}" class="text-decoration-none text-royal">
+                            {{ item.complaint_number }}
+                        </a>
+                    </td>
+                    <td class="small">{{ item.citizen.full_name if item.citizen else 'Unknown' }}</td>
+                    <td class="small">{{ item.resolved_park_name }}</td>
+                    <td class="small"><i class="{{ get_category_icon(item.category) }} text-royal me-1"></i>{{ item.category }}</td>
+                    <td><span class="badge priority-badge priority-{{ item.priority|lower }}">{{ item.priority }}</span></td>
+                    <td><span class="badge status-badge status-{{ item.status|lower|replace(' ', '-') }}">{{ item.status }}</span></td>
+                    <td class="small text-muted">{{ item.created_at.strftime('%Y-%m-%d %H:%M') }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <div class="p-4 text-center small text-muted">No complaint records matched the selected report filters.</div>
+    {% endif %}
+</div>
+{% endblock %}

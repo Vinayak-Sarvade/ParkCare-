@@ -1,0 +1,87 @@
+{% extends "dashboard/citizen_layout.html" %}
+
+{% block title %}Complaint Details | ParkCare{% endblock %}
+
+{% block citizen_content %}
+<div class="mb-4 d-flex justify-content-between align-items-center flex-wrap gap-2">
+    <a href="{{ url_for('citizen.complaints') }}" class="btn btn-outline-forest btn-sm">
+        <i class="bi bi-arrow-left me-1"></i>Back to My Complaints
+    </a>
+    <a href="{{ url_for('citizen.dashboard') }}" class="btn btn-light border btn-sm text-forest">
+        Dashboard Overview
+    </a>
+</div>
+
+{% if complaint %}
+{% if complaint.status == 'Rejected' and complaint.rejection_reason %}
+<div class="alert alert-danger shadow-sm mb-3" role="alert">
+    <strong>Rejection Reason:</strong> {{ complaint.rejection_reason }}
+</div>
+{% endif %}
+<div class="parkcare-card p-4 p-md-5">
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-start gap-3 pb-4 border-bottom">
+        <div>
+            <span class="small text-forest-muted fw-semibold">{{ complaint.display_id }}</span>
+            <h1 class="h3 fw-bold text-forest mt-1 mb-1">{{ complaint.title }}</h1>
+            <div class="small text-forest-muted">
+                <i class="bi bi-geo-alt me-1"></i>{{ complaint.resolved_park_name }} &middot; {{ complaint.category }}
+            </div>
+        </div>
+        <div class="d-flex gap-2 align-items-center flex-wrap">
+            <span class="badge priority-badge priority-{{ complaint.priority|lower }} px-3 py-2">
+                Priority: {{ complaint.priority }}
+                {% if not complaint.priority_verified %}(Pending Admin Verification){% endif %}
+            </span>
+            <span class="badge status-badge status-{{ complaint.status|lower|replace(' ', '-') }} px-3 py-2">
+                {{ complaint.status }}
+            </span>
+        </div>
+    </div>
+
+    <div class="row g-4 pt-4">
+        <div class="col-md-8">
+            <h2 class="h6 fw-bold text-forest text-uppercase mb-2">Issue Description</h2>
+            <p class="text-dark mb-4">{{ complaint.description }}</p>
+
+            {% if complaint.location_note %}
+            <h2 class="h6 fw-bold text-forest text-uppercase mb-2">Location Note</h2>
+            <p class="text-forest-muted small mb-4">{{ complaint.location_note }}</p>
+            {% endif %}
+
+            {% if complaint.image_filename %}
+            <h2 class="h6 fw-bold text-forest text-uppercase mb-2">Uploaded Photo</h2>
+            <div class="border rounded-3 p-2 bg-light d-inline-block">
+                <img
+                    src="{{ url_for('citizen.uploaded_image', filename=complaint.image_filename) }}"
+                    alt="Complaint photo"
+                    class="img-fluid rounded-2"
+                    style="max-height: 280px; object-fit: contain;"
+                >
+            </div>
+            {% endif %}
+        </div>
+
+        <div class="col-md-4">
+            <div class="bg-light rounded-3 p-3 border">
+                <h2 class="h6 fw-bold text-forest mb-3">Submission Metadata</h2>
+                <ul class="list-unstyled small text-forest-muted mb-0 d-grid gap-2">
+                    <li><strong>Complaint Number:</strong> {{ complaint.display_id }}</li>
+                    <li><strong>Park:</strong> {{ complaint.resolved_park_name }}</li>
+                    <li><strong>Submitted:</strong> {{ complaint.created_at.strftime('%Y-%m-%d %H:%M UTC') }}</li>
+                    <li><strong>Last Updated:</strong> {{ complaint.updated_at.strftime('%Y-%m-%d %H:%M UTC') }}</li>
+                    {% if complaint.latitude is not none and complaint.longitude is not none %}
+                    <li><strong>Coordinates:</strong> {{ "%.6f"|format(complaint.latitude) }}, {{ "%.6f"|format(complaint.longitude) }}</li>
+                    {% endif %}
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+{% else %}
+<div class="parkcare-card p-5 text-center">
+    <h1 class="h4 fw-bold text-forest mb-2">Complaint Not Found</h1>
+    <p class="text-forest-muted small mb-4">We could not locate a complaint with that ID.</p>
+    <a href="{{ url_for('citizen.dashboard') }}" class="btn btn-forest">Return to Dashboard</a>
+</div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,347 @@
+{% extends "dashboard/worker_layout.html" %}
+
+{% block title %}Worker Dashboard | ParkCare{% endblock %}
+
+{% block extra_head %}
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
+{% endblock %}
+
+{% block worker_content %}
+<!-- Welcome Header -->
+<div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
+    <div>
+        <span class="badge bg-success-subtle text-forest fw-semibold mb-1">Field Maintenance Portal</span>
+        <h1 class="h3 fw-bold text-forest mb-1">Welcome, {{ current_user.full_name }}</h1>
+        <p class="text-forest-muted small mb-0">
+            Manage park maintenance tasks assigned by municipal administrators and submit resolution updates.
+        </p>
+    </div>
+    <div class="d-flex flex-wrap gap-2">
+        <a href="{{ url_for('worker.tasks') }}" class="btn btn-forest btn-sm px-3 py-2">
+            <i class="bi bi-tools me-1"></i>Assigned Queue ({{ stats.pending + stats.in_progress }})
+        </a>
+        <a href="{{ url_for('worker.completed_tasks') }}" class="btn btn-outline-forest btn-sm px-3 py-2">
+            <i class="bi bi-check2-all me-1"></i>Completed History
+        </a>
+    </div>
+</div>
+
+<!-- 1. Overview Statistics Cards -->
+<div class="row g-3 g-md-4 mb-4">
+    <div class="col-12 col-sm-6 col-xl-3">
+        <div class="stat-card parkcare-card p-4 h-100">
+            <div class="d-flex justify-content-between align-items-start mb-2">
+                <div>
+                    <div class="small text-forest-muted fw-semibold">Total Assigned</div>
+                    <div class="display-6 fw-bold text-forest mt-1">{{ stats.total_assigned }}</div>
+                </div>
+                <span class="icon-pill"><i class="bi bi-clipboard2-check-fill"></i></span>
+            </div>
+            <div class="small text-forest-muted">All tasks assigned to you</div>
+        </div>
+    </div>
+
+    <div class="col-12 col-sm-6 col-xl-3">
+        <div class="stat-card stat-pending parkcare-card p-4 h-100">
+            <div class="d-flex justify-content-between align-items-start mb-2">
+                <div>
+                    <div class="small text-forest-muted fw-semibold">Pending Complaints</div>
+                    <div class="display-6 fw-bold text-warning-emphasis mt-1">{{ stats.pending }}</div>
+                </div>
+                <span class="icon-pill icon-pill-warning"><i class="bi bi-hourglass-split"></i></span>
+            </div>
+            <div class="small text-forest-muted">Assigned or accepted, awaiting start</div>
+        </div>
+    </div>
+
+    <div class="col-12 col-sm-6 col-xl-3">
+        <div class="stat-card stat-progress parkcare-card p-4 h-100">
+            <div class="d-flex justify-content-between align-items-start mb-2">
+                <div>
+                    <div class="small text-forest-muted fw-semibold">In Progress</div>
+                    <div class="display-6 fw-bold text-primary-emphasis mt-1">{{ stats.in_progress }}</div>
+                </div>
+                <span class="icon-pill icon-pill-info"><i class="bi bi-tools"></i></span>
+            </div>
+            <div class="small text-forest-muted">Active field repair tasks</div>
+        </div>
+    </div>
+
+    <div class="col-12 col-sm-6 col-xl-3">
+        <div class="stat-card stat-resolved parkcare-card p-4 h-100">
+            <div class="d-flex justify-content-between align-items-start mb-2">
+                <div>
+                    <div class="small text-forest-muted fw-semibold">Completed</div>
+                    <div class="display-6 fw-bold text-success mt-1">{{ stats.completed }}</div>
+                </div>
+                <span class="icon-pill"><i class="bi bi-check-circle-fill"></i></span>
+            </div>
+            <div class="small text-forest-muted">Resolved maintenance issues</div>
+        </div>
+    </div>
+</div>
+
+<!-- 2. Active Assigned Complaints -->
+<div class="mb-5">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <div>
+            <h2 class="h5 fw-bold text-forest mb-0">Assigned Complaints</h2>
+            <p class="small text-forest-muted mb-0">Tasks assigned to your account by the Municipal Admin</p>
+        </div>
+    </div>
+
+    {% if active_tasks %}
+    <div class="row g-4">
+        {% for task in active_tasks %}
+        {% set c = task.complaint %}
+        <div class="col-12 col-xl-6">
+            <div class="parkcare-card p-4 h-100 d-flex flex-column justify-content-between">
+                <div>
+                    <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
+                        <div>
+                            <span class="small fw-bold text-forest">{{ c.complaint_number }}</span>
+                            <h3 class="h5 fw-bold text-forest mb-1">{{ c.title }}</h3>
+                        </div>
+                        <div class="d-flex flex-wrap gap-1 justify-content-end">
+                            <span class="badge priority-badge priority-{{ c.priority|lower }}">{{ c.priority }}</span>
+                            <span class="badge status-badge status-{{ c.status|lower|replace(' ', '-') }}">{{ c.status }}</span>
+                        </div>
+                    </div>
+
+                    <p class="small text-dark mb-3">{{ c.description }}</p>
+
+                    <div class="row g-3 mb-3">
+                        <div class="col-12 col-sm-7">
+                            <ul class="list-unstyled small text-forest-muted d-grid gap-1 mb-0">
+                                <li><strong class="text-forest">Category:</strong> {{ c.category }}</li>
+                                <li>
+                                    <strong class="text-forest">Park Location:</strong>
+                                    {{ c.resolved_park_name }}{% if c.park %} ({{ c.park.location }}){% endif %}
+                                </li>
+                                {% if c.location_note %}
+                                <li><strong class="text-forest">Landmark:</strong> {{ c.location_note }}</li>
+                                {% endif %}
+                                <li>
+                                    <strong class="text-forest">GPS Coordinates:</strong>
+                                    {% if c.latitude is not none and c.longitude is not none %}
+                                        {{ "%.6f"|format(c.latitude) }}, {{ "%.6f"|format(c.longitude) }}
+                                    {% else %}
+                                        Not provided
+                                    {% endif %}
+                                </li>
+                                <li><strong class="text-forest">Assigned Date:</strong> {{ task.assigned_at.strftime('%Y-%m-%d %H:%M UTC') }}</li>
+                                <li><strong class="text-forest">Task State:</strong> {{ task.assignment_status }}</li>
+                            </ul>
+                        </div>
+
+                        <div class="col-12 col-sm-5">
+                            {% if c.image_filename %}
+                            <div class="border rounded-3 p-1 bg-light text-center">
+                                <img
+                                    src="{{ url_for('worker.uploaded_image', filename=c.image_filename) }}"
+                                    alt="Complaint photo for {{ c.complaint_number }}"
+                                    class="img-fluid rounded-2"
+                                    style="max-height: 135px; object-fit: cover;"
+                                >
+                            </div>
+                            {% else %}
+                            <div class="border rounded-3 p-3 bg-light text-center small text-forest-muted">
+                                <i class="bi bi-image d-block fs-4 mb-1"></i>
+                                No photo uploaded
+                            </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Action Controls -->
+                <div class="pt-3 border-top d-flex flex-wrap gap-2 align-items-center">
+                    <a href="{{ url_for('worker.complaint_detail', complaint_id=c.id) }}" class="btn btn-outline-forest btn-sm">
+                        <i class="bi bi-eye me-1"></i>View Details
+                    </a>
+
+                    {% if task.assignment_status == 'Assigned' %}
+                    <form method="post" action="{{ url_for('worker.accept_task', complaint_id=c.id) }}" class="d-inline">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        <button type="submit" class="btn btn-outline-success btn-sm">
+                            <i class="bi bi-hand-thumbs-up me-1"></i>Accept Task
+                        </button>
+                    </form>
+                    {% endif %}
+
+                    {% if task.assignment_status in ('Assigned', 'Accepted') and c.status == 'Assigned' %}
+                    <form method="post" action="{{ url_for('worker.start_work', complaint_id=c.id) }}" class="d-inline">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        <button type="submit" class="btn btn-forest btn-sm">
+                            <i class="bi bi-play-fill me-1"></i>Start Work
+                        </button>
+                    </form>
+                    {% endif %}
+
+                    {% if task.assignment_status == 'In Progress' and c.status == 'In Progress' %}
+                    <a href="{{ url_for('worker.complaint_detail', complaint_id=c.id) }}#resolveSection" class="btn btn-success btn-sm">
+                        <i class="bi bi-check2-circle me-1"></i>Mark as Resolved
+                    </a>
+                    {% endif %}
+
+                    {% if task_nav_urls.get(c.id) %}
+                    <a
+                        href="{{ task_nav_urls[c.id] }}"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        class="btn btn-light border btn-sm text-forest ms-auto"
+                    >
+                        <i class="bi bi-sign-turn-right-fill me-1"></i>Google Maps
+                    </a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="parkcare-card p-4 p-md-5 text-center bg-white">
+        <div class="icon-pill mx-auto mb-3"><i class="bi bi-clipboard-check"></i></div>
+        <h3 class="h5 fw-bold text-forest mb-1">No Active Assigned Tasks</h3>
+        <p class="small text-forest-muted mb-0">
+            You currently have no pending or in-progress complaints assigned by the administrator.
+        </p>
+    </div>
+    {% endif %}
+</div>
+
+<!-- 3. Completed Tasks Section with Work History -->
+<div class="parkcare-card overflow-hidden">
+    <div class="p-3 p-md-4 border-bottom bg-white d-flex justify-content-between align-items-center">
+        <div>
+            <h2 class="h5 fw-bold text-forest mb-0">Completed Tasks &amp; Work History</h2>
+            <p class="small text-forest-muted mb-0">Recently resolved maintenance work</p>
+        </div>
+        {% if completed_tasks %}
+        <a href="{{ url_for('worker.completed_tasks') }}" class="btn btn-outline-forest btn-sm">View Full History</a>
+        {% endif %}
+    </div>
+
+    {% if completed_tasks %}
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-light small text-forest-muted text-uppercase">
+                <tr>
+                    <th class="ps-4">Complaint ID</th>
+                    <th>Title</th>
+                    <th>Park</th>
+                    <th>Completed Date</th>
+                    <th>Completion Notes</th>
+                    <th>Status</th>
+                    <th class="pe-4 text-end">Details</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for task in completed_tasks[:5] %}
+                {% set c = task.complaint %}
+                <tr>
+                    <td class="ps-4 fw-semibold text-forest">{{ c.complaint_number }}</td>
+                    <td class="small fw-semibold">{{ c.title }}</td>
+                    <td class="small">{{ c.resolved_park_name }}</td>
+                    <td class="small text-forest-muted">
+                        {{ task.completed_at.strftime('%Y-%m-%d %H:%M') if task.completed_at else c.updated_at.strftime('%Y-%m-%d %H:%M') }}
+                    </td>
+                    <td class="small text-forest-muted text-truncate" style="max-width: 240px;">
+                        {{ task.completion_notes or 'Marked resolved' }}
+                    </td>
+                    <td>
+                        <span class="badge status-badge status-{{ c.status|lower|replace(' ', '-') }}">{{ c.status }}</span>
+                    </td>
+                    <td class="pe-4 text-end">
+                        <a href="{{ url_for('worker.complaint_detail', complaint_id=c.id) }}" class="btn btn-outline-forest btn-sm">
+                            View Details
+                        </a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <div class="p-4 text-center small text-forest-muted">
+        Completed field repairs and resolution proofs will appear here.
+    </div>
+    {% endif %}
+</div>
+
+<!-- 4. Interactive Assigned Task GPS Map -->
+<div class="parkcare-card p-3 p-md-4 mt-4">
+    <div class="d-flex flex-column flex-lg-row justify-content-between align-items-lg-center gap-2 mb-3">
+        <div>
+            <h2 class="h5 fw-bold text-forest mb-0">
+                <i class="bi bi-geo-alt-fill me-2"></i>Assigned Task Locations Map
+            </h2>
+            <p class="small text-forest-muted mb-0">
+                Click any pin to view task details or launch turn-by-turn navigation in Google Maps.
+            </p>
+        </div>
+        <div class="d-flex flex-wrap gap-2 align-items-center">
+            <form id="workerDashMapSearchForm" class="d-flex gap-1" role="search">
+                <input
+                    type="search"
+                    id="workerDashMapSearchInput"
+                    class="form-control form-control-sm"
+                    placeholder="Search task ID or park..."
+                    aria-label="Search assigned tasks on map"
+                >
+                <button type="submit" class="btn btn-outline-forest btn-sm">Search</button>
+            </form>
+            <button type="button" id="workerDashLocateBtn" class="btn btn-outline-forest btn-sm">
+                <i class="bi bi-crosshair me-1"></i>My Location
+            </button>
+            <div class="btn-group btn-group-sm" role="group" aria-label="Zoom controls">
+                <button type="button" id="workerDashZoomIn" class="btn btn-light border" title="Zoom in">+</button>
+                <button type="button" id="workerDashZoomOut" class="btn btn-light border" title="Zoom out">&minus;</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="workerDashboardMap" class="rounded-3 border" style="height: 320px; width: 100%;"></div>
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mt-2 small text-forest-muted">
+        <span id="workerDashMapStatus">Showing {{ map_markers|length }} active assigned task location(s).</span>
+        <a href="{{ url_for('worker.task_map') }}" class="text-forest fw-semibold text-decoration-none">
+            Open Full Task Map &rarr;
+        </a>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+<script src="{{ url_for('static', filename='js/parkcare_map.js') }}"></script>
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+    if (!window.ParkCareMap) {
+        return;
+    }
+    window.ParkCareMap.initInteractiveMap({
+        elementId: "workerDashboardMap",
+        complaints: {{ map_markers|tojson }},
+        zoomInId: "workerDashZoomIn",
+        zoomOutId: "workerDashZoomOut",
+        locateBtnId: "workerDashLocateBtn",
+        searchFormId: "workerDashMapSearchForm",
+        searchInputId: "workerDashMapSearchInput",
+        statusTextId: "workerDashMapStatus",
+        renderPopup: (item, esc) =>
+            `<div class="small">` +
+            `<strong class="text-success">${esc(item.complaint_number)}</strong><br>` +
+            `<strong>${esc(item.title)}</strong><br>` +
+            `${esc(item.park_name)} &middot; ${esc(item.category)}<br>` +
+            `Priority: ${esc(item.priority)} &middot; Status: <strong>${esc(item.status)}</strong><br>` +
+            `<div class="d-flex gap-2 mt-1">` +
+            `<a href="/worker/complaints/${item.id}" class="fw-semibold">View Details</a>` +
+            (item.google_maps_url
+                ? `<a href="${esc(item.google_maps_url)}" target="_blank" rel="noopener noreferrer" class="fw-semibold text-success">Navigate (Google Maps)</a>`
+                : "") +
+            `</div>` +
+            `</div>`
+    });
+});
+</script>
+{% endblock %}

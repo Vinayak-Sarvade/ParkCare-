@@ -1,0 +1,220 @@
+{% extends "base.html" %}
+
+{% block extra_head %}
+<!-- Font Awesome 6 Icons for GIS Admin Command Center -->
+<link
+    rel="stylesheet"
+    href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"
+    crossorigin="anonymous"
+    referrerpolicy="no-referrer"
+>
+{% block admin_extra_head %}{% endblock %}
+{% endblock %}
+
+{% block navbar %}{% endblock %}
+{% block flash_messages %}{% endblock %}
+
+{% block content %}
+<div class="admin-gis-shell d-flex">
+    <!-- Dark Royal-Blue Desktop Sidebar -->
+    <aside class="admin-gis-sidebar d-none d-lg-flex flex-column p-3 text-white">
+        <a href="{{ url_for('admin.dashboard') }}" class="d-flex align-items-center gap-2 px-2 pb-3 mb-3 border-bottom border-white-10 text-decoration-none text-white">
+            <span class="admin-brand-mark">
+                <i class="fa-solid fa-tree"></i>
+            </span>
+            <div>
+                <div class="fw-bold lh-sm">ParkCare</div>
+                <div class="small text-white-50" style="font-size: 0.72rem;">GIS Municipal Command</div>
+            </div>
+        </a>
+        {% include "dashboard/_admin_sidebar_links.html" %}
+    </aside>
+
+    <!-- Mobile / Tablet Offcanvas Sidebar -->
+    <div
+        class="offcanvas offcanvas-start admin-gis-offcanvas text-white d-lg-none"
+        tabindex="-1"
+        id="adminSidebarOffcanvas"
+        aria-labelledby="adminSidebarOffcanvasLabel"
+    >
+        <div class="offcanvas-header border-bottom border-white-10">
+            <div class="d-flex align-items-center gap-2" id="adminSidebarOffcanvasLabel">
+                <i class="fa-solid fa-tree"></i>
+                <span class="fw-bold">ParkCare GIS Admin</span>
+            </div>
+            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="offcanvas" aria-label="Close"></button>
+        </div>
+        <div class="offcanvas-body d-flex flex-column p-3">
+            {% include "dashboard/_admin_sidebar_links.html" %}
+        </div>
+    </div>
+
+    <!-- Right Workspace: Top Navigation + Main Light-Grey Content -->
+    <div class="admin-gis-workspace flex-grow-1 d-flex flex-column min-w-0">
+        <!-- Top Navigation Bar -->
+        <header class="admin-gis-topbar sticky-top bg-white border-bottom px-3 px-lg-4 py-2">
+            <div class="d-flex align-items-center justify-content-between gap-2 gap-md-3">
+                <div class="d-flex align-items-center gap-2 gap-md-3 min-w-0">
+                    <button
+                        class="btn btn-outline-primary btn-sm d-lg-none"
+                        type="button"
+                        data-bs-toggle="offcanvas"
+                        data-bs-target="#adminSidebarOffcanvas"
+                        aria-controls="adminSidebarOffcanvas"
+                        aria-label="Open admin menu"
+                    >
+                        <i class="fa-solid fa-bars"></i>
+                    </button>
+
+                    <div class="text-truncate">
+                        <div class="fw-bold text-slate-900 fs-6 text-truncate">
+                            {% block admin_page_title %}Admin Dashboard{% endblock %}
+                        </div>
+                        <div class="small text-muted d-none d-sm-block" style="font-size: 0.75rem;">
+                            {% block admin_page_subtitle %}Smart Park Maintenance &amp; GIS Monitoring{% endblock %}
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Topbar Global Search + Notification Bell + Settings + Profile Dropdown -->
+                <div class="d-flex align-items-center gap-2 gap-md-3">
+                    <form
+                        action="{{ url_for('admin.complaints') }}"
+                        method="get"
+                        class="d-none d-md-flex align-items-center admin-topbar-search"
+                        role="search"
+                    >
+                        <div class="input-group input-group-sm">
+                            <span class="input-group-text bg-light border-end-0 text-muted">
+                                <i class="fa-solid fa-magnifying-glass"></i>
+                            </span>
+                            <input
+                                type="search"
+                                name="q"
+                                class="form-control bg-light border-start-0"
+                                placeholder="Search ID, title, or park..."
+                                aria-label="Search complaints"
+                            >
+                        </div>
+                    </form>
+
+                    <!-- Notification Bell Dropdown -->
+                    <div class="dropdown">
+                        <button
+                            class="btn btn-light border position-relative rounded-circle admin-icon-btn"
+                            type="button"
+                            id="adminNotifDropdown"
+                            data-bs-toggle="dropdown"
+                            aria-expanded="false"
+                            aria-label="Notifications"
+                        >
+                            <i class="fa-solid fa-bell text-royal"></i>
+                            {% if admin_alerts and admin_alerts.unread_count > 0 %}
+                            <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger">
+                                {{ admin_alerts.unread_count }}
+                            </span>
+                            {% endif %}
+                        </button>
+                        <div class="dropdown-menu dropdown-menu-end shadow border-0 p-0 notification-menu" aria-labelledby="adminNotifDropdown">
+                            <div class="px-3 py-2 border-bottom bg-light d-flex justify-content-between align-items-center">
+                                <span class="fw-semibold small text-slate-900">Actionable Alerts</span>
+                                <a href="{{ url_for('admin.notifications') }}" class="small text-royal text-decoration-none">View All</a>
+                            </div>
+                            {% if admin_alerts and admin_alerts['items'] %}
+                            <div class="list-group list-group-flush">
+                                {% for alert in admin_alerts['items'][:4] %}
+                                <a
+                                    href="{{ url_for('admin.complaint_detail', complaint_id=alert.complaint.id) }}"
+                                    class="list-group-item list-group-item-action py-2 px-3"
+                                >
+                                    <div class="d-flex justify-content-between align-items-center gap-2">
+                                        <strong class="small text-royal text-truncate">{{ alert.complaint.title }}</strong>
+                                        <span class="badge {% if alert.type == 'critical' %}bg-danger-subtle text-danger{% else %}bg-warning-subtle text-warning-emphasis{% endif %}">
+                                            {{ alert.badge }}
+                                        </span>
+                                    </div>
+                                    <div class="small text-muted text-truncate">{{ alert.summary }}</div>
+                                </a>
+                                {% endfor %}
+                            </div>
+                            {% else %}
+                            <div class="p-3 text-center small text-muted">No pending alerts right now.</div>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <!-- Settings Icon -->
+                    <a
+                        href="{{ url_for('admin.settings') }}"
+                        class="btn btn-light border rounded-circle admin-icon-btn"
+                        title="Admin Settings"
+                        aria-label="Settings"
+                    >
+                        <i class="fa-solid fa-gear text-royal"></i>
+                    </a>
+
+                    <!-- Admin Profile Dropdown -->
+                    <div class="dropdown">
+                        <button
+                            class="btn btn-light border rounded-pill px-2 py-1 d-flex align-items-center gap-2 dropdown-toggle"
+                            type="button"
+                            id="adminProfileDropdown"
+                            data-bs-toggle="dropdown"
+                            aria-expanded="false"
+                        >
+                            <span class="admin-avatar-initials">{{ current_user.full_name[:1]|upper }}</span>
+                            <span class="d-none d-sm-inline small fw-semibold text-slate-900">{{ current_user.full_name }}</span>
+                        </button>
+                        <ul class="dropdown-menu dropdown-menu-end shadow border-0 small" aria-labelledby="adminProfileDropdown">
+                            <li class="px-3 py-2 border-bottom">
+                                <div class="fw-bold text-slate-900">{{ current_user.full_name }}</div>
+                                <div class="text-muted">{{ current_user.email }}</div>
+                                <span class="badge bg-primary-subtle text-royal text-uppercase mt-1">Administrator</span>
+                            </li>
+                            <li>
+                                <a class="dropdown-item py-2" href="{{ url_for('admin.settings') }}">
+                                    <i class="fa-solid fa-gear fa-fw me-2 text-muted"></i>Settings
+                                </a>
+                            </li>
+                            <li>
+                                <a class="dropdown-item py-2" href="{{ url_for('main.index') }}">
+                                    <i class="fa-solid fa-house fa-fw me-2 text-muted"></i>Public Home
+                                </a>
+                            </li>
+                            <li><hr class="dropdown-divider my-1"></li>
+                            <li>
+                                <form action="{{ url_for('auth.logout') }}" method="post">
+                                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                    <button type="submit" class="dropdown-item py-2 text-danger">
+                                        <i class="fa-solid fa-right-from-bracket fa-fw me-2"></i>Logout
+                                    </button>
+                                </form>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Light-Grey Content Surface -->
+        <div class="admin-gis-main flex-grow-1 p-3 p-md-4">
+            {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+            <div class="mb-3">
+                {% for category, message in messages %}
+                <div class="alert alert-{{ category }} alert-dismissible fade show shadow-sm mb-2" role="alert">
+                    {{ message }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
+                {% endfor %}
+            </div>
+            {% endif %}
+            {% endwith %}
+
+            {% block admin_content %}{% endblock %}
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block footer %}{% endblock %}

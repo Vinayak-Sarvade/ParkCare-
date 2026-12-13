@@ -1,0 +1,384 @@
+{% extends "dashboard/citizen_layout.html" %}
+
+{% block title %}Report Complaint | ParkCare{% endblock %}
+
+{% block extra_head %}
+<link
+    rel="stylesheet"
+    href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+    crossorigin=""
+>
+{% endblock %}
+
+{% block citizen_content %}
+<div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-2 mb-4">
+    <div>
+        <span class="badge bg-success-subtle text-forest fw-semibold mb-1">Citizen Issue Reporting</span>
+        <h1 class="h3 fw-bold text-forest mb-1">Report a Park Maintenance Complaint</h1>
+        <p class="text-forest-muted small mb-0">
+            Provide details, attach a photo, and optionally capture GPS coordinates for faster field resolution.
+        </p>
+    </div>
+    <a href="{{ url_for('citizen.dashboard') }}" class="btn btn-outline-forest btn-sm">
+        <i class="bi bi-arrow-left me-1"></i>Back to Dashboard
+    </a>
+</div>
+
+<form
+    id="complaintSubmissionForm"
+    method="post"
+    action="{{ url_for('citizen.report_complaint') }}"
+    enctype="multipart/form-data"
+    novalidate
+>
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <input type="hidden" id="aiSuggestedCategoryInput" name="ai_suggested_category" value="{{ form_values.ai_suggested_category }}">
+    <input type="hidden" id="aiImageAnalysisInput" name="ai_image_analysis" value="">
+    <input type="hidden" id="aiImprovedDescFlag" name="ai_improved_description" value="0">
+
+    <div class="row g-4">
+        <!-- Left Column: Core Complaint Details -->
+        <div class="col-12 col-lg-7">
+            <div class="parkcare-card p-4 h-100">
+                <h2 class="h5 fw-bold text-forest mb-3">
+                    <i class="bi bi-clipboard2-plus me-2"></i>Complaint Details
+                </h2>
+
+                <div class="mb-3">
+                    <label for="title" class="form-label fw-semibold text-forest">
+                        Complaint Title <span class="text-danger">*</span>
+                    </label>
+                    <input
+                        type="text"
+                        class="form-control"
+                        id="title"
+                        name="title"
+                        value="{{ form_values.title }}"
+                        placeholder="e.g., Broken wooden bench near east lake path"
+                        minlength="5"
+                        maxlength="160"
+                        required
+                    >
+                    <div class="form-text">Summarize the maintenance issue in 5&ndash;160 characters.</div>
+                </div>
+
+                <div class="row g-3 mb-3">
+                    <div class="col-12 col-md-6">
+                        <label for="park_id" class="form-label fw-semibold text-forest">
+                            Park / Garden <span class="text-danger">*</span>
+                        </label>
+                        <select class="form-select" id="park_id" name="park_id" required>
+                            <option value="">Select a park...</option>
+                            {% for park in parks %}
+                            <option
+                                value="{{ park.id }}"
+                                data-lat="{{ park.latitude if park.latitude is not none else '' }}"
+                                data-lng="{{ park.longitude if park.longitude is not none else '' }}"
+                                {% if form_values.park_id == park.id|string %}selected{% endif %}
+                            >
+                                {{ park.name }} ({{ park.location }})
+                            </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="col-12 col-md-6">
+                        <label for="category" class="form-label fw-semibold text-forest">
+                            Complaint Category <span class="text-danger">*</span>
+                        </label>
+                        <select class="form-select" id="category" name="category" required>
+                            <option value="">Select category...</option>
+                            {% for cat in categories %}
+                            <option value="{{ cat }}" {% if form_values.category == cat %}selected{% endif %}>
+                                {{ cat }}
+                            </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <div class="d-flex justify-content-between align-items-center gap-2 mb-1">
+                        <label for="description" class="form-label fw-semibold text-forest mb-0">
+                            Detailed Description <span class="text-danger">*</span>
+                        </label>
+                        <button type="button" id="improveDescriptionBtn" class="btn btn-outline-forest btn-sm py-0 px-2">
+                            <i class="bi bi-magic me-1"></i>AI Description Assistant
+                        </button>
+                    </div>
+                    <textarea
+                        class="form-control"
+                        id="description"
+                        name="description"
+                        rows="5"
+                        minlength="10"
+                        maxlength="3000"
+                        placeholder="Describe what is damaged or needs maintenance, nearby landmarks, and any safety concerns..."
+                        required
+                    >{{ form_values.description }}</textarea>
+                    <div class="form-text">Minimum 10 characters. Mention safety hazards if urgent.</div>
+
+                    <!-- AI Improved Description Preview Card -->
+                    <div id="aiDescriptionCard" class="d-none mt-2 p-3 rounded-3 border bg-success-subtle">
+                        <div class="d-flex justify-content-between align-items-center gap-2 mb-1">
+                            <span class="small fw-bold text-forest">
+                                <i class="bi bi-stars me-1"></i>AI Generated Description Suggestion
+                            </span>
+                            <span class="badge bg-white text-forest border">AI Assisted</span>
+                        </div>
+                        <p id="aiImprovedPreviewText" class="small text-dark mb-2"></p>
+                        <div class="d-flex gap-2">
+                            <button type="button" id="applyImprovedDescBtn" class="btn btn-forest btn-sm py-1 px-3">
+                                Use Improved Description
+                            </button>
+                            <button type="button" id="dismissImprovedDescBtn" class="btn btn-light border btn-sm py-1 px-2">
+                                Dismiss
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- AI Text Classification Suggestion Card -->
+                <div id="aiTextClassificationCard" class="d-none mb-3 p-3 rounded-3 border bg-light">
+                    <div class="d-flex justify-content-between align-items-center gap-2 mb-1">
+                        <span class="small fw-bold text-forest">
+                            <i class="bi bi-cpu me-1"></i>AI Complaint Classification
+                        </span>
+                        <span id="aiTextConfidenceBadge" class="badge bg-success-subtle text-forest">AI Suggested</span>
+                    </div>
+                    <p id="aiTextClassificationMsg" class="small text-forest-muted mb-2"></p>
+                    <button type="button" id="applyTextCategoryBtn" class="btn btn-outline-forest btn-sm py-0 px-3">
+                        Apply Suggested Category
+                    </button>
+                </div>
+
+                <!-- Duplicate Complaint Detection Warning -->
+                <div id="duplicateWarningCard" class="d-none mb-3 alert alert-warning border small mb-0" role="alert">
+                    <div class="fw-bold mb-1">
+                        <i class="bi bi-exclamation-triangle-fill me-1"></i>Possible Duplicate Complaint Detected
+                    </div>
+                    <p class="mb-2">Similar open complaints already exist nearby. You may still submit if this is a distinct issue:</p>
+                    <ul id="duplicateWarningList" class="mb-0 ps-3"></ul>
+                </div>
+
+                <!-- Priority Selection & Suggested Priority -->
+                <div class="priority-box p-3 rounded-3 border bg-light">
+                    <div class="row g-3 align-items-center">
+                        <div class="col-12 col-sm-6">
+                            <label for="priority" class="form-label fw-semibold text-forest mb-1">
+                                Severity Priority
+                            </label>
+                            <select class="form-select" id="priority" name="priority">
+                                {% for prio in priorities %}
+                                <option value="{{ prio }}" {% if form_values.priority == prio %}selected{% endif %}>
+                                    {% if prio == 'Critical' %}Critical (Urgent){% else %}{{ prio }}{% endif %}
+                                </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-12 col-sm-6">
+                            <div class="small text-forest-muted mb-1">AI Predicted Priority</div>
+                            <div class="d-flex align-items-center gap-2 flex-wrap">
+                                <span id="suggestedPriorityBadge" class="badge priority-badge priority-medium">
+                                    Medium
+                                </span>
+                                <button
+                                    type="button"
+                                    id="applySuggestedPriorityBtn"
+                                    class="btn btn-outline-forest btn-sm py-0 px-2"
+                                >
+                                    Apply
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    <div id="suggestedPriorityReason" class="small text-forest-muted mt-2">
+                        Priority can be verified and overridden by a municipal administrator after review.
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Right Column: Photo Upload, AI Suggestion & GPS Location -->
+        <div class="col-12 col-lg-5 d-flex flex-column gap-4">
+            <!-- Photo Upload & AI Category Suggestion -->
+            <div class="parkcare-card p-4">
+                <h2 class="h5 fw-bold text-forest mb-2">
+                    <i class="bi bi-camera-fill me-2"></i>Photo Evidence
+                </h2>
+                <p class="small text-forest-muted mb-3">
+                    Optional. Upload a JPG, JPEG, PNG, or WEBP photo (max 5 MB).
+                </p>
+
+                <div class="mb-3">
+                    <input
+                        type="file"
+                        class="form-control"
+                        id="imageInput"
+                        name="image"
+                        accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp"
+                    >
+                </div>
+
+                <div id="imageClientError" class="alert alert-danger small py-2 d-none" role="alert"></div>
+
+                <!-- Image Preview Box -->
+                <div id="imagePreviewWrapper" class="d-none mb-3">
+                    <div class="position-relative border rounded-3 overflow-hidden bg-light text-center p-2">
+                        <img
+                            id="imagePreviewImg"
+                            src=""
+                            alt="Selected complaint preview"
+                            class="img-fluid rounded-2"
+                            style="max-height: 220px; object-fit: contain;"
+                        >
+                        <div class="d-flex justify-content-between align-items-center mt-2 px-1">
+                            <span id="imagePreviewMeta" class="small text-forest-muted text-truncate"></span>
+                            <button type="button" id="clearImageBtn" class="btn btn-outline-danger btn-sm py-0 px-2">
+                                Remove
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Modular AI Category Suggestion Box -->
+                <div id="aiSuggestionPanel" class="p-3 rounded-3 border bg-light">
+                    <div class="d-flex align-items-center justify-content-between gap-2 mb-1">
+                        <span class="small fw-bold text-forest">
+                            <i class="bi bi-stars me-1"></i>AI Category Suggestion
+                        </span>
+                        <span class="badge {% if ai_configured %}bg-success-subtle text-forest{% else %}bg-secondary-subtle text-secondary{% endif %}">
+                            {% if ai_configured %}AI Ready{% else %}Manual Mode{% endif %}
+                        </span>
+                    </div>
+                    <p id="aiSuggestionMessage" class="small text-forest-muted mb-0">
+                        {% if ai_configured %}
+                            Upload a photo to receive an AI category suggestion for your confirmation.
+                        {% else %}
+                            No external AI vision API is configured. Please select the complaint category manually.
+                        {% endif %}
+                    </p>
+                    <div id="aiSuggestionActions" class="d-none mt-2 pt-2 border-top d-flex align-items-center justify-content-between gap-2">
+                        <span class="small fw-semibold text-forest" id="aiSuggestedLabel"></span>
+                        <button type="button" id="confirmAiCategoryBtn" class="btn btn-forest btn-sm">
+                            Confirm Suggestion
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- GPS Location & Manual Fallback -->
+            <div class="parkcare-card p-4">
+                <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+                    <h2 class="h5 fw-bold text-forest mb-0">
+                        <i class="bi bi-geo-alt-fill me-2"></i>Location &amp; GPS
+                    </h2>
+                    <div class="d-flex gap-1">
+                        <button type="button" id="getLocationBtn" class="btn btn-outline-forest btn-sm">
+                            <i class="bi bi-crosshair me-1"></i>Get My Location
+                        </button>
+                        <button type="button" id="clearLocationBtn" class="btn btn-light border btn-sm" title="Clear coordinates">
+                            Clear
+                        </button>
+                    </div>
+                </div>
+                <p class="small text-forest-muted mb-3">
+                    Capture GPS coordinates automatically, search a park/place, or click/drag the pin on the map.
+                    GPS is optional and never blocks submission.
+                </p>
+
+                <div id="gpsStatusAlert" class="alert alert-light border small py-2 mb-3">
+                    Coordinates not captured yet. Click <strong>Get My Location</strong> or click on the map below.
+                </div>
+
+                <!-- Selected Location Preview Before Submission -->
+                <div id="selectedLocationPreview" class="p-2 px-3 rounded-3 border bg-light small mb-3 d-flex justify-content-between align-items-center gap-2">
+                    <span class="text-forest-muted">
+                        <strong class="text-forest">Selected Location:</strong>
+                        <span id="selectedLocationText">None selected yet (optional)</span>
+                    </span>
+                    <span id="selectedLocationBadge" class="badge bg-secondary-subtle text-secondary">Optional</span>
+                </div>
+
+                <div class="row g-2 mb-3">
+                    <div class="col-6">
+                        <label for="latitude" class="form-label small fw-semibold text-forest mb-1">Latitude</label>
+                        <input
+                            type="text"
+                            class="form-control form-control-sm"
+                            id="latitude"
+                            name="latitude"
+                            value="{{ form_values.latitude }}"
+                            placeholder="e.g., 40.782900"
+                        >
+                    </div>
+                    <div class="col-6">
+                        <label for="longitude" class="form-label small fw-semibold text-forest mb-1">Longitude</label>
+                        <input
+                            type="text"
+                            class="form-control form-control-sm"
+                            id="longitude"
+                            name="longitude"
+                            value="{{ form_values.longitude }}"
+                            placeholder="e.g., -73.965400"
+                        >
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <label for="location_note" class="form-label small fw-semibold text-forest mb-1">
+                        Manual Location Landmark (Optional)
+                    </label>
+                    <input
+                        type="text"
+                        class="form-control form-control-sm"
+                        id="location_note"
+                        name="location_note"
+                        value="{{ form_values.location_note }}"
+                        maxlength="200"
+                        placeholder="e.g., Near north entrance fountain"
+                    >
+                </div>
+
+                <!-- Map Search & Zoom Controls -->
+                <div class="d-flex gap-1 mb-2">
+                    <input
+                        type="search"
+                        id="reportMapSearchInput"
+                        class="form-control form-control-sm"
+                        placeholder="Search park or address on map..."
+                        aria-label="Search map location"
+                    >
+                    <button type="button" id="reportMapSearchBtn" class="btn btn-outline-forest btn-sm">Find</button>
+                    <button type="button" id="reportMapZoomIn" class="btn btn-light border btn-sm" title="Zoom in">+</button>
+                    <button type="button" id="reportMapZoomOut" class="btn btn-light border btn-sm" title="Zoom out">&minus;</button>
+                </div>
+
+                <div id="reportMiniMap" class="rounded-3 border" style="height: 210px; width: 100%;"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Submit Bar -->
+    <div class="parkcare-card p-3 p-md-4 mt-4 d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-3">
+        <div class="small text-forest-muted">
+            <i class="bi bi-shield-check text-success me-1"></i>
+            Submitted complaints receive a unique tracking number with initial status <strong>Submitted</strong>.
+        </div>
+        <button type="submit" id="submitComplaintBtn" class="btn btn-forest px-4 py-2">
+            <span id="submitBtnDefault">
+                <i class="bi bi-send-fill me-1"></i>Submit Complaint
+            </span>
+            <span id="submitBtnLoading" class="d-none">
+                <span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>
+                Submitting Complaint...
+            </span>
+        </button>
+    </div>
+</form>
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+<script src="{{ url_for('static', filename='js/complaint_form.js') }}"></script>
+{% endblock %}

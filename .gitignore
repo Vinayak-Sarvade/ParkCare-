@@ -1,0 +1,27 @@
+# Python virtual environment and bytecode
+venv/
+.venv/
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+
+# Flask instance folder, local SQLite database, and local backups
+instance/
+backups/
+*.db
+*.sqlite3
+*.log
+
+# Uploaded citizen/worker photos (keep folder structure only)
+app/static/uploads/*
+!app/static/uploads/.gitkeep
+
+# Environment variables and editor/OS files
+.env
+.env.*
+!.env.example
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

@@ -1,0 +1,94 @@
+{% extends "dashboard/admin_layout.html" %}
+
+{% block title %}{{ worker.full_name }} | Worker Details{% endblock %}
+{% block admin_page_title %}Worker Profile{% endblock %}
+{% block admin_page_subtitle %}{{ worker.full_name }} &mdash; availability and task assignment history{% endblock %}
+
+{% block admin_content %}
+<div class="mb-4">
+    <a href="{{ url_for('admin.workers') }}" class="btn btn-outline-forest btn-sm mb-2">
+        <i class="bi bi-arrow-left me-1"></i>Back to Workers
+    </a>
+    <div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-2">
+        <div>
+            <h1 class="h3 fw-bold text-forest mb-1">{{ worker.full_name }}</h1>
+            <p class="text-forest-muted small mb-0">{{ worker.email }} &middot; Registered {{ worker.created_at.strftime('%Y-%m-%d') }}</p>
+        </div>
+        <form method="post" action="{{ url_for('admin.toggle_worker_availability', worker_id=worker.id) }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button type="submit" class="btn btn-outline-forest btn-sm">
+                {% if worker.is_available %}Mark Unavailable{% else %}Mark Available{% endif %}
+            </button>
+        </form>
+    </div>
+</div>
+
+<div class="row g-3 g-md-4 mb-4">
+    <div class="col-6 col-md-4">
+        <div class="parkcare-card p-3 p-md-4 text-center">
+            <div class="small text-forest-muted">Availability</div>
+            <div class="h4 fw-bold text-forest mt-1 mb-0">
+                {% if worker.is_available %}Available{% else %}Unavailable{% endif %}
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-md-4">
+        <div class="parkcare-card p-3 p-md-4 text-center">
+            <div class="small text-forest-muted">Active Tasks</div>
+            <div class="h4 fw-bold text-primary-emphasis mt-1 mb-0">{{ active_count }}</div>
+        </div>
+    </div>
+    <div class="col-12 col-md-4">
+        <div class="parkcare-card p-3 p-md-4 text-center">
+            <div class="small text-forest-muted">Completed Tasks</div>
+            <div class="h4 fw-bold text-success mt-1 mb-0">{{ completed_count }}</div>
+        </div>
+    </div>
+</div>
+
+<div class="parkcare-card overflow-hidden">
+    <div class="p-3 p-md-4 border-bottom bg-white">
+        <h2 class="h5 fw-bold text-forest mb-0">Assignment History</h2>
+    </div>
+    {% if assignments %}
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+                <tr class="small text-forest-muted text-uppercase">
+                    <th class="ps-4">Complaint #</th>
+                    <th>Park</th>
+                    <th>Complaint Status</th>
+                    <th>Assignment Status</th>
+                    <th>Assigned At</th>
+                    <th class="pe-4 text-end">Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for a in assignments %}
+                <tr>
+                    <td class="ps-4 fw-semibold text-forest">{{ a.complaint.complaint_number }}</td>
+                    <td class="small">{{ a.complaint.resolved_park_name }}</td>
+                    <td>
+                        <span class="badge status-badge status-{{ a.complaint.status|lower|replace(' ', '-') }}">
+                            {{ a.complaint.status }}
+                        </span>
+                    </td>
+                    <td class="small">{{ a.assignment_status }}</td>
+                    <td class="small text-forest-muted">{{ a.assigned_at.strftime('%Y-%m-%d %H:%M') }}</td>
+                    <td class="pe-4 text-end">
+                        <a href="{{ url_for('admin.complaint_detail', complaint_id=a.complaint.id) }}" class="btn btn-outline-forest btn-sm">
+                            Open Complaint
+                        </a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <div class="p-4 text-center small text-forest-muted">
+        This worker has not received any complaint assignments yet.
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

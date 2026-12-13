@@ -1,0 +1,65 @@
+{% extends "dashboard/worker_layout.html" %}
+
+{% block title %}Completed Tasks | ParkCare Worker{% endblock %}
+
+{% block worker_content %}
+<div class="mb-4">
+    <h1 class="h3 fw-bold text-forest mb-1">Completed Tasks &amp; Work History</h1>
+    <p class="text-forest-muted small mb-0">Archive of all park maintenance tasks resolved by you.</p>
+</div>
+
+{% if completed_tasks %}
+<div class="row g-4">
+    {% for task in completed_tasks %}
+    {% set c = task.complaint %}
+    <div class="col-12 col-lg-6">
+        <div class="parkcare-card p-4 h-100">
+            <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
+                <div>
+                    <span class="small fw-bold text-forest">{{ c.complaint_number }}</span>
+                    <h2 class="h5 fw-bold text-forest mb-1">{{ c.title }}</h2>
+                </div>
+                <span class="badge status-badge status-{{ c.status|lower|replace(' ', '-') }}">{{ c.status }}</span>
+            </div>
+
+            <div class="small text-forest-muted mb-3">
+                <div><strong>Park:</strong> {{ c.resolved_park_name }} &middot; <strong>Category:</strong> {{ c.category }}</div>
+                <div><strong>Assigned:</strong> {{ task.assigned_at.strftime('%Y-%m-%d %H:%M UTC') }}</div>
+                <div>
+                    <strong>Completed:</strong>
+                    {{ task.completed_at.strftime('%Y-%m-%d %H:%M UTC') if task.completed_at else c.updated_at.strftime('%Y-%m-%d %H:%M UTC') }}
+                </div>
+            </div>
+
+            {% if task.completion_notes %}
+            <div class="p-3 rounded-3 bg-light border small mb-3">
+                <strong class="text-forest d-block mb-1">Completion Notes:</strong>
+                {{ task.completion_notes }}
+            </div>
+            {% endif %}
+
+            {% if task.completion_image_filename %}
+            <div class="mb-3">
+                <div class="small fw-semibold text-forest mb-1">Completion Photo:</div>
+                <img
+                    src="{{ url_for('worker.uploaded_image', filename=task.completion_image_filename) }}"
+                    alt="Completion proof for {{ c.complaint_number }}"
+                    class="img-fluid rounded-2 border"
+                    style="max-height: 180px; object-fit: contain;"
+                >
+            </div>
+            {% endif %}
+
+            <a href="{{ url_for('worker.complaint_detail', complaint_id=c.id) }}" class="btn btn-outline-forest btn-sm">
+                View Full Details
+            </a>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+<div class="parkcare-card p-5 text-center small text-forest-muted">
+    You have not completed any maintenance tasks yet.
+</div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,95 @@
+{% extends "dashboard/worker_layout.html" %}
+
+{% block title %}Task Map | ParkCare Worker{% endblock %}
+
+{% block extra_head %}
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
+{% endblock %}
+
+{% block worker_content %}
+<div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-2 mb-4">
+    <div>
+        <h1 class="h3 fw-bold text-forest mb-1">Assigned Task Locations Map</h1>
+        <p class="text-forest-muted small mb-0">
+            View complaints assigned to you, inspect task details, and launch Google Maps turn-by-turn directions.
+        </p>
+    </div>
+    <a href="{{ url_for('worker.dashboard') }}" class="btn btn-outline-forest btn-sm">
+        <i class="bi bi-arrow-left me-1"></i>Back to Dashboard
+    </a>
+</div>
+
+<div class="parkcare-card p-3 p-md-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+        <form id="workerMapSearchForm" class="d-flex gap-2" role="search">
+            <input
+                type="search"
+                id="workerMapSearchInput"
+                class="form-control form-control-sm"
+                placeholder="Search ID, title, or park..."
+                aria-label="Search assigned tasks"
+            >
+            <button type="submit" class="btn btn-forest btn-sm">Search</button>
+        </form>
+
+        <div class="d-flex flex-wrap gap-2 align-items-center">
+            <select id="workerMapStatusFilter" class="form-select form-select-sm" style="width: 150px;" aria-label="Filter by status">
+                <option value="">All Assigned</option>
+                <option value="Assigned">Assigned</option>
+                <option value="In Progress">In Progress</option>
+                <option value="Resolved">Resolved</option>
+                <option value="Closed">Closed</option>
+            </select>
+            <button type="button" id="workerMapLocateBtn" class="btn btn-outline-forest btn-sm">
+                <i class="bi bi-crosshair me-1"></i>Current Location
+            </button>
+            <div class="btn-group btn-group-sm" role="group" aria-label="Map zoom controls">
+                <button type="button" id="workerMapZoomIn" class="btn btn-light border" title="Zoom in">+</button>
+                <button type="button" id="workerMapZoomOut" class="btn btn-light border" title="Zoom out">&minus;</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="workerFullTaskMap" class="rounded-3 border" style="height: 480px; width: 100%;"></div>
+    <div id="workerMapStatusText" class="small text-forest-muted mt-3">
+        Showing {{ map_markers|length }} task location(s) assigned to your account.
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+<script src="{{ url_for('static', filename='js/parkcare_map.js') }}"></script>
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+    if (!window.ParkCareMap) {
+        return;
+    }
+    window.ParkCareMap.initInteractiveMap({
+        elementId: "workerFullTaskMap",
+        complaints: {{ map_markers|tojson }},
+        zoomInId: "workerMapZoomIn",
+        zoomOutId: "workerMapZoomOut",
+        locateBtnId: "workerMapLocateBtn",
+        searchFormId: "workerMapSearchForm",
+        searchInputId: "workerMapSearchInput",
+        statusFilterId: "workerMapStatusFilter",
+        statusTextId: "workerMapStatusText",
+        renderPopup: (item, esc) =>
+            `<div class="small">` +
+            `<strong class="text-success">${esc(item.complaint_number)}</strong><br>` +
+            `<strong>${esc(item.title)}</strong><br>` +
+            `Park: ${esc(item.park_name)}<br>` +
+            `Category: ${esc(item.category)}<br>` +
+            `Priority: ${esc(item.priority)} &middot; Status: <strong>${esc(item.status)}</strong><br>` +
+            `<div class="d-flex gap-2 mt-1">` +
+            `<a href="/worker/complaints/${item.id}" class="fw-semibold">View Details</a>` +
+            (item.google_maps_url
+                ? `<a href="${esc(item.google_maps_url)}" target="_blank" rel="noopener noreferrer" class="fw-semibold text-success">Navigate (Google Maps)</a>`
+                : "") +
+            `</div>` +
+            `</div>`
+    });
+});
+</script>
+{% endblock %}

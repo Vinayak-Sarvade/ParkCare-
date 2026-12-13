@@ -1,0 +1,147 @@
+{% extends "base.html" %}
+
+{% block title %}ParkCare | Smart Park Maintenance Complaint Tracker{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="hero-section">
+    <div class="container">
+        <div class="row align-items-center g-4">
+            <div class="col-lg-8">
+                <span class="hero-badge mb-3">
+                    <i class="bi bi-leaf-fill"></i>
+                    Civic Green-Space Maintenance Platform
+                </span>
+                <h1 class="display-5 fw-bold mb-3">
+                    Keep Public Parks &amp; Gardens Clean, Safe, and Thriving
+                </h1>
+                <p class="lead hero-subtitle mb-4">
+                    ParkCare connects citizens, municipal administrators, and park maintenance crews
+                    in one streamlined system to report issues, coordinate repairs, and track resolution progress.
+                </p>
+                <div class="d-flex flex-wrap gap-3">
+                    {% if current_user %}
+                    <a href="{{ dashboard_url }}" class="btn btn-light text-forest fw-semibold px-4 py-2">
+                        <i class="bi bi-speedometer2 me-1"></i>
+                        Open My Dashboard
+                    </a>
+                    {% else %}
+                    <a href="{{ url_for('auth.register') }}" class="btn btn-light text-forest fw-semibold px-4 py-2">
+                        <i class="bi bi-person-plus-fill me-1"></i>
+                        Create Account
+                    </a>
+                    <a href="{{ url_for('auth.login') }}" class="btn btn-outline-light fw-semibold px-4 py-2">
+                        <i class="bi bi-box-arrow-in-right me-1"></i>
+                        Sign In
+                    </a>
+                    {% endif %}
+                    <a href="#system-status" class="btn btn-outline-light fw-semibold px-4 py-2">
+                        <i class="bi bi-activity me-1"></i>
+                        System Status
+                    </a>
+                </div>
+            </div>
+            <div class="col-lg-4">
+                <div class="bg-white text-dark rounded-4 p-4 shadow-sm">
+                    <div class="d-flex align-items-center gap-2 text-forest fw-bold mb-2">
+                        <i class="bi bi-shield-lock-fill"></i>
+                        <span>Platform Foundation Active</span>
+                    </div>
+                    <p class="small text-forest-muted mb-3">
+                        Modular Flask architecture, SQLite ORM persistence, and role-based user authentication
+                        are live and ready.
+                    </p>
+                    <ul class="list-unstyled small mb-0 d-grid gap-2">
+                        <li><i class="bi bi-check-circle-fill text-success me-2"></i>SQLite &amp; Flask-SQLAlchemy ORM</li>
+                        <li><i class="bi bi-check-circle-fill text-success me-2"></i>Werkzeug Password Hashing</li>
+                        <li><i class="bi bi-check-circle-fill text-success me-2"></i>Citizen, Admin &amp; Worker Access</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Role & Platform Overview -->
+<section id="overview" class="py-5">
+    <div class="container">
+        <div class="text-center mb-4">
+            <h2 class="fw-bold text-forest">Connected Roles in ParkCare</h2>
+            <p class="text-forest-muted mb-0">
+                Designed around three coordinated user groups for transparent municipal park upkeep.
+            </p>
+        </div>
+
+        <div class="row g-4">
+            <div class="col-md-4">
+                <div class="parkcare-card h-100 p-4">
+                    <div class="icon-pill mb-3">
+                        <i class="bi bi-people-fill"></i>
+                    </div>
+                    <h3 class="h5 fw-bold text-forest">Citizens</h3>
+                    <p class="text-forest-muted small mb-0">
+                        Report damaged benches, broken lighting, overgrown paths, or litter with park
+                        location pins, photos, and live ticket tracking.
+                    </p>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="parkcare-card h-100 p-4">
+                    <div class="icon-pill mb-3">
+                        <i class="bi bi-building-gear"></i>
+                    </div>
+                    <h3 class="h5 fw-bold text-forest">Municipal Administrators</h3>
+                    <p class="text-forest-muted small mb-0">
+                        Triage incoming complaints, prioritize urgent hazards, assign maintenance teams,
+                        and monitor park health analytics.
+                    </p>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="parkcare-card h-100 p-4">
+                    <div class="icon-pill mb-3">
+                        <i class="bi bi-tools"></i>
+                    </div>
+                    <h3 class="h5 fw-bold text-forest">Maintenance Workers</h3>
+                    <p class="text-forest-muted small mb-0">
+                        View assigned field tasks, update repair statuses from on-site inspections,
+                        and upload resolution notes.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Live Backend & Database Connectivity Status -->
+<section id="system-status" class="pb-5">
+    <div class="container">
+        <div class="status-card p-4 shadow-sm {% if not db_connected %}status-error{% endif %}">
+            <div class="row align-items-center g-3">
+                <div class="col-md-8">
+                    <h2 class="h5 fw-bold text-forest mb-1">
+                        <i class="bi bi-database-check me-2"></i>
+                        Backend &amp; Database Status
+                    </h2>
+                    <p class="text-forest-muted small mb-0">
+                        {{ db_message }}
+                    </p>
+                </div>
+                <div class="col-md-4 text-md-end">
+                    {% if db_connected %}
+                    <span class="badge rounded-pill text-bg-success px-3 py-2">
+                        <i class="bi bi-check-circle me-1"></i> Operational
+                    </span>
+                    {% else %}
+                    <span class="badge rounded-pill text-bg-danger px-3 py-2">
+                        <i class="bi bi-exclamation-triangle me-1"></i> Attention Needed
+                    </span>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

@@ -1,0 +1,105 @@
+<ul class="nav flex-column gap-1 admin-sidebar-nav">
+    <li class="nav-item">
+        <a
+            class="nav-link {% if request.endpoint == 'admin.dashboard' %}active{% endif %}"
+            href="{{ url_for('admin.dashboard') }}"
+        >
+            <i class="fa-solid fa-gauge-high fa-fw"></i>
+            <span>Dashboard</span>
+        </a>
+    </li>
+    <li class="nav-item">
+        <a
+            class="nav-link {% if request.endpoint == 'admin.live_monitoring' %}active{% endif %}"
+            href="{{ url_for('admin.live_monitoring') }}"
+        >
+            <i class="fa-solid fa-satellite-dish fa-fw"></i>
+            <span>Live Monitoring</span>
+        </a>
+    </li>
+    <li class="nav-item">
+        <a
+            class="nav-link {% if request.endpoint == 'admin.complaint_map' %}active{% endif %}"
+            href="{{ url_for('admin.complaint_map') }}"
+        >
+            <i class="fa-solid fa-map-location-dot fa-fw"></i>
+            <span>Complaint Map</span>
+        </a>
+    </li>
+    <li class="nav-item">
+        <a
+            class="nav-link {% if request.endpoint in ('admin.complaints', 'admin.complaint_detail') %}active{% endif %}"
+            href="{{ url_for('admin.complaints') }}"
+        >
+            <i class="fa-solid fa-clipboard-list fa-fw"></i>
+            <span>Complaints</span>
+        </a>
+    </li>
+    <li class="nav-item">
+        <a
+            class="nav-link {% if request.endpoint == 'admin.parks' %}active{% endif %}"
+            href="{{ url_for('admin.parks') }}"
+        >
+            <i class="fa-solid fa-tree fa-fw"></i>
+            <span>Parks</span>
+        </a>
+    </li>
+    <li class="nav-item">
+        <a
+            class="nav-link {% if request.endpoint in ('admin.workers', 'admin.worker_detail') %}active{% endif %}"
+            href="{{ url_for('admin.workers') }}"
+        >
+            <i class="fa-solid fa-helmet-safety fa-fw"></i>
+            <span>Workers</span>
+        </a>
+    </li>
+    <li class="nav-item">
+        <a
+            class="nav-link {% if request.endpoint == 'admin.reports' %}active{% endif %}"
+            href="{{ url_for('admin.reports') }}"
+        >
+            <i class="fa-solid fa-file-lines fa-fw"></i>
+            <span>Reports</span>
+        </a>
+    </li>
+    <li class="nav-item">
+        <a
+            class="nav-link {% if request.endpoint == 'admin.analytics' %}active{% endif %}"
+            href="{{ url_for('admin.analytics') }}"
+        >
+            <i class="fa-solid fa-chart-pie fa-fw"></i>
+            <span>Analytics</span>
+        </a>
+    </li>
+    <li class="nav-item">
+        <a
+            class="nav-link {% if request.endpoint == 'admin.notifications' %}active{% endif %}"
+            href="{{ url_for('admin.notifications') }}"
+        >
+            <i class="fa-solid fa-bell fa-fw"></i>
+            <span>Notifications</span>
+            {% if admin_alerts and admin_alerts.unread_count > 0 %}
+            <span class="badge rounded-pill ms-auto admin-sidebar-badge">{{ admin_alerts.unread_count }}</span>
+            {% endif %}
+        </a>
+    </li>
+    <li class="nav-item">
+        <a
+            class="nav-link {% if request.endpoint == 'admin.settings' %}active{% endif %}"
+            href="{{ url_for('admin.settings') }}"
+        >
+            <i class="fa-solid fa-gear fa-fw"></i>
+            <span>Settings</span>
+        </a>
+    </li>
+</ul>
+
+<div class="mt-auto pt-3 border-top border-white-10">
+    <form action="{{ url_for('auth.logout') }}" method="post">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button type="submit" class="btn btn-outline-light w-100 d-flex align-items-center justify-content-center gap-2 btn-sm py-2">
+            <i class="fa-solid fa-right-from-bracket"></i>
+            <span>Logout</span>
+        </button>
+    </form>
+</div>

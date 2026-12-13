@@ -1,0 +1,53 @@
+{% extends "dashboard/admin_layout.html" %}
+
+{% block title %}Settings | ParkCare Admin{% endblock %}
+{% block admin_page_title %}System Settings{% endblock %}
+{% block admin_page_subtitle %}Administrator account profile, database health, and operational status{% endblock %}
+
+{% block admin_content %}
+<div class="row g-4">
+    <div class="col-12 col-lg-6">
+        <div class="gis-card p-4 h-100">
+            <h2 class="h5 fw-bold text-slate-900 mb-3">
+                <i class="fa-solid fa-user-shield text-royal me-2"></i>Administrator Profile
+            </h2>
+            <ul class="list-unstyled small text-muted d-grid gap-2 mb-0">
+                <li><strong class="text-slate-900">Full Name:</strong> {{ current_user.full_name }}</li>
+                <li><strong class="text-slate-900">Email:</strong> {{ current_user.email }}</li>
+                <li><strong class="text-slate-900">Role:</strong> Municipal Administrator</li>
+                <li><strong class="text-slate-900">Account Created:</strong> {{ current_user.created_at.strftime('%Y-%m-%d %H:%M UTC') }}</li>
+            </ul>
+        </div>
+    </div>
+
+    <div class="col-12 col-lg-6">
+        <div class="gis-card p-4 h-100">
+            <h2 class="h5 fw-bold text-slate-900 mb-3">
+                <i class="fa-solid fa-database text-royal me-2"></i>Platform &amp; Database Status
+            </h2>
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <span class="small text-muted">{{ db_status }}</span>
+                {% if db_ok %}
+                <span class="badge bg-success-subtle text-success px-3 py-2">Healthy</span>
+                {% else %}
+                <span class="badge bg-danger-subtle text-danger px-3 py-2">Error</span>
+                {% endif %}
+            </div>
+            <ul class="list-group list-group-flush small">
+                <li class="list-group-item d-flex justify-content-between px-0">
+                    <span>Monitored Parks</span>
+                    <strong>{{ stats.total_parks }}</strong>
+                </li>
+                <li class="list-group-item d-flex justify-content-between px-0">
+                    <span>Registered Workers (Available)</span>
+                    <strong>{{ stats.workers }} ({{ stats.active_workers }})</strong>
+                </li>
+                <li class="list-group-item d-flex justify-content-between px-0">
+                    <span>Total Stored Complaints</span>
+                    <strong>{{ stats.total }}</strong>
+                </li>
+            </ul>
+        </div>
+    </div>
+</div>
+{% endblock %}

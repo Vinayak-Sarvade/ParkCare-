@@ -1,0 +1,125 @@
+{% extends "dashboard/admin_layout.html" %}
+
+{% block title %}Live GIS Monitoring | ParkCare Admin{% endblock %}
+{% block admin_page_title %}Live Monitoring{% endblock %}
+{% block admin_page_subtitle %}Real-time spatial monitoring of active park maintenance complaints{% endblock %}
+
+{% block admin_extra_head %}
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
+{% endblock %}
+
+{% block admin_content %}
+<div class="row g-3 mb-4">
+    <div class="col-6 col-md-3">
+        <div class="gis-card p-3">
+            <div class="small text-muted">Active Pipeline</div>
+            <div class="h4 fw-bold text-royal mb-0">{{ stats.pending + stats.in_progress }}</div>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="gis-card p-3">
+            <div class="small text-muted">Awaiting Verification</div>
+            <div class="h4 fw-bold text-warning-emphasis mb-0">{{ stats.submitted }}</div>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="gis-card p-3">
+            <div class="small text-muted">In Progress</div>
+            <div class="h4 fw-bold text-primary mb-0">{{ stats.in_progress }}</div>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="gis-card p-3">
+            <div class="small text-muted">Critical Priority</div>
+            <div class="h4 fw-bold text-danger mb-0">{{ stats.critical }}</div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-3">
+    <div class="col-12 col-xl-8">
+        <div class="gis-card p-3 h-100">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+                <h2 class="h6 fw-bold text-slate-900 mb-0">
+                    <i class="fa-solid fa-map-location-dot text-royal me-2"></i>Live Spatial Map
+                </h2>
+                <span class="badge bg-primary-subtle text-royal">{{ gis_payload.complaints|length }} Plotted Issues</span>
+            </div>
+            <div id="liveMonitoringMap" class="rounded-3 border" style="height: 480px; width: 100%;"></div>
+        </div>
+    </div>
+
+    <div class="col-12 col-xl-4">
+        <div class="gis-card p-3 h-100">
+            <h2 class="h6 fw-bold text-slate-900 mb-3">
+                <i class="fa-solid fa-wave-square text-royal me-2"></i>Active Field Feed
+            </h2>
+            {% if active_feed %}
+            <div class="list-group list-group-flush small">
+                {% for item in active_feed %}
+                <a
+                    href="{{ url_for('admin.complaint_detail', complaint_id=item.id) }}"
+                    class="list-group-item list-group-item-action px-0 py-2"
+                >
+                    <div class="d-flex justify-content-between align-items-center">
+                        <strong class="text-royal">{{ item.complaint_number }}</strong>
+                        <span class="badge status-badge status-{{ item.status|lower|replace(' ', '-') }}">
+                            <i class="{{ get_status_icon(item.status) }} me-1"></i>{{ item.status }}
+                        </span>
+                    </div>
+                    <div class="fw-semibold text-slate-900 text-truncate">{{ item.title }}</div>
+                    <div class="text-muted">
+                        <i class="{{ get_category_icon(item.category) }} me-1"></i>{{ item.resolved_park_name }}
+                    </div>
+                </a>
+                {% endfor %}
+            </div>
+            {% else %}
+            <p class="small text-muted mb-0">No active complaints in the monitoring feed.</p>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+    const mapEl = document.getElementById("liveMonitoringMap");
+    if (!mapEl || typeof L === "undefined") {
+        return;
+    }
+    const gisPayload = {{ gis_payload|tojson }};
+    const parks = gisPayload.parks || [];
+    const complaints = gisPayload.complaints || [];
+    const center = parks.length ? [parks[0].lat, parks[0].lng] : [40.7829, -73.9654];
+    const map = L.map("liveMonitoringMap").setView(center, 13);
+
+    L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+        maxZoom: 19,
+        attribution: "&copy; OpenStreetMap contributors"
+    }).addTo(map);
+
+    const bounds = [];
+    parks.forEach((p) => {
+        const pt = [p.lat, p.lng];
+        bounds.push(pt);
+        L.circleMarker(pt, { radius: 8, color: "#14532d", fillColor: "#22c55e", fillOpacity: 0.85, weight: 2 })
+            .addTo(map)
+            .bindPopup(`<strong>${p.name}</strong><br>Cleanliness Index: ${p.cleanliness_index}/100`);
+    });
+    complaints.forEach((c) => {
+        const pt = [c.lat, c.lng];
+        bounds.push(pt);
+        const color = c.priority === "Critical" ? "#dc2626" : (c.status === "Resolved" || c.status === "Closed" ? "#16a34a" : "#2563eb");
+        L.circleMarker(pt, { radius: 7, color: "#ffffff", fillColor: color, fillOpacity: 0.9, weight: 2 })
+            .addTo(map)
+            .bindPopup(`<strong>${c.complaint_number}</strong><br>${c.title}<br>Status: ${c.status}<br><a href="/admin/complaints/${c.id}">Inspect</a>`);
+    });
+    if (bounds.length > 1) {
+        map.fitBounds(bounds, { padding: [24, 24] });
+    }
+});
+</script>
+{% endblock %}

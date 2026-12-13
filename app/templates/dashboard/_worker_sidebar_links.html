@@ -1,0 +1,75 @@
+<ul class="nav flex-column gap-1 citizen-sidebar-nav">
+    <li class="nav-item">
+        <a
+            class="nav-link {% if request.endpoint == 'worker.dashboard' %}active{% endif %}"
+            href="{{ url_for('worker.dashboard') }}"
+        >
+            <i class="bi bi-grid-1x2-fill"></i>
+            <span>Dashboard</span>
+        </a>
+    </li>
+    <li class="nav-item">
+        <a
+            class="nav-link {% if request.endpoint in ('worker.tasks', 'worker.complaint_detail') %}active{% endif %}"
+            href="{{ url_for('worker.tasks') }}"
+        >
+            <i class="bi bi-tools"></i>
+            <span>Assigned Tasks</span>
+            {% if stats and (stats.pending + stats.in_progress) > 0 %}
+            <span class="badge rounded-pill ms-auto sidebar-count-badge">{{ stats.pending + stats.in_progress }}</span>
+            {% endif %}
+        </a>
+    </li>
+    <li class="nav-item">
+        <a
+            class="nav-link {% if request.endpoint == 'worker.task_map' %}active{% endif %}"
+            href="{{ url_for('worker.task_map') }}"
+        >
+            <i class="bi bi-geo-alt-fill"></i>
+            <span>Task Map</span>
+        </a>
+    </li>
+    <li class="nav-item">
+        <a
+            class="nav-link {% if request.endpoint == 'worker.completed_tasks' %}active{% endif %}"
+            href="{{ url_for('worker.completed_tasks') }}"
+        >
+            <i class="bi bi-check2-all"></i>
+            <span>Completed Tasks</span>
+            {% if stats and stats.completed > 0 %}
+            <span class="badge rounded-pill ms-auto sidebar-count-badge">{{ stats.completed }}</span>
+            {% endif %}
+        </a>
+    </li>
+    <li class="nav-item">
+        <a
+            class="nav-link {% if request.endpoint == 'worker.notifications' %}active{% endif %}"
+            href="{{ url_for('worker.notifications') }}"
+        >
+            <i class="bi bi-bell-fill"></i>
+            <span>Notifications</span>
+            {% if worker_notifications and worker_notifications|length > 0 %}
+            <span class="badge rounded-pill ms-auto bg-warning text-dark">{{ worker_notifications|length }}</span>
+            {% endif %}
+        </a>
+    </li>
+    <li class="nav-item">
+        <a
+            class="nav-link {% if request.endpoint == 'worker.profile' %}active{% endif %}"
+            href="{{ url_for('worker.profile') }}"
+        >
+            <i class="bi bi-person-circle"></i>
+            <span>Profile</span>
+        </a>
+    </li>
+</ul>
+
+<div class="mt-auto pt-3 border-top border-white-10">
+    <form action="{{ url_for('auth.logout') }}" method="post">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button type="submit" class="btn btn-outline-light w-100 d-flex align-items-center justify-content-center gap-2 btn-sm py-2">
+            <i class="bi bi-box-arrow-right"></i>
+            <span>Logout</span>
+        </button>
+    </form>
+</div>

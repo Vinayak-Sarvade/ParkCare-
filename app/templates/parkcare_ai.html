@@ -1,0 +1,89 @@
+{% extends "base.html" %}
+
+{% block title %}{{ assistant_title }} | ParkCare{% endblock %}
+
+{% block content %}
+<section class="py-4 py-md-5">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-12 col-lg-9">
+                <div class="parkcare-card overflow-hidden" id="parkcareAiPageRoot" data-mode="page">
+                    <div class="parkcare-ai-header p-4 text-white d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-3">
+                        <div class="d-flex align-items-center gap-3">
+                            <span class="parkcare-ai-avatar" style="width: 2.75rem; height: 2.75rem; font-size: 1.25rem;">
+                                <i class="bi bi-stars"></i>
+                            </span>
+                            <div>
+                                <h1 class="h4 fw-bold mb-0">{{ assistant_title }}</h1>
+                                <p class="small text-white-50 mb-0">
+                                    Ask general knowledge questions, environmental &amp; tree care topics, park safety, or ParkCare help.
+                                </p>
+                            </div>
+                        </div>
+                        <div class="d-flex gap-2">
+                            <button type="button" id="parkcareAiPageClearBtn" class="btn btn-outline-light btn-sm">
+                                <i class="bi bi-trash3 me-1"></i>Clear Conversation
+                            </button>
+                            <a href="{{ url_for('main.index') }}" class="btn btn-light btn-sm text-forest fw-semibold">
+                                Back Home
+                            </a>
+                        </div>
+                    </div>
+
+                    <div class="px-4 py-2 bg-light border-bottom d-flex justify-content-between align-items-center small">
+                        <span id="parkcareAiPageStatusText" class="text-forest-muted">
+                            {% if ai_configured %}
+                                {% if ai_provider == "gemini" %}Connected to Google Gemini AI{% else %}Connected to {{ ai_provider|upper }} AI model{% endif %}
+                            {% else %}
+                                Add GEMINI_API_KEY to .env and restart Flask to enable AI replies
+                            {% endif %}
+                        </span>
+                        <span id="parkcareAiPageStatusBadge" class="badge {% if ai_configured %}bg-success-subtle text-forest{% else %}bg-warning-subtle text-warning-emphasis{% endif %}">
+                            {% if ai_configured %}Live AI Ready{% else %}Setup Needed{% endif %}
+                        </span>
+                    </div>
+
+                    <div id="parkcareAiPageMessages" class="parkcare-ai-messages p-4 d-flex flex-column gap-3" style="height: 430px;"></div>
+
+                    <div id="parkcareAiPageTyping" class="px-4 pb-2 d-none">
+                        <div class="parkcare-ai-bubble parkcare-ai-bubble-bot d-inline-flex align-items-center gap-2 py-2 px-3">
+                            <span class="typing-dots" aria-hidden="true"><span></span><span></span><span></span></span>
+                            <span class="small text-forest-muted">ParkCare AI is thinking...</span>
+                        </div>
+                    </div>
+
+                    <div class="px-4 py-2 bg-white border-top d-flex flex-wrap gap-2">
+                        <button type="button" class="btn btn-light border btn-sm parkcare-ai-page-chip" data-prompt="Explain how photosynthesis works in park trees.">
+                            How does photosynthesis work?
+                        </button>
+                        <button type="button" class="btn btn-light border btn-sm parkcare-ai-page-chip" data-prompt="What makes public parks safe and welcoming at night?">
+                            Park safety tips
+                        </button>
+                        <button type="button" class="btn btn-light border btn-sm parkcare-ai-page-chip" data-prompt="How should municipal teams manage park waste and composting?">
+                            Waste &amp; composting
+                        </button>
+                        <button type="button" class="btn btn-light border btn-sm parkcare-ai-page-chip" data-prompt="How does ParkCare track a complaint from Submitted to Closed?">
+                            ParkCare workflow
+                        </button>
+                    </div>
+
+                    <form id="parkcareAiPageForm" class="p-3 border-top bg-white d-flex gap-2">
+                        <input
+                            type="text"
+                            id="parkcareAiPageInput"
+                            class="form-control"
+                            placeholder="Ask ParkCare AI – Your Smart Green Assistant..."
+                            maxlength="2000"
+                            autocomplete="off"
+                            required
+                        >
+                        <button type="submit" id="parkcareAiPageSendBtn" class="btn btn-forest px-4">
+                            <i class="bi bi-send-fill me-1"></i>Send
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

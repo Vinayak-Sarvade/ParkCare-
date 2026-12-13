@@ -1,0 +1,66 @@
+{% extends "dashboard/admin_layout.html" %}
+
+{% block title %}Parks & Cleanliness | ParkCare Admin{% endblock %}
+{% block admin_page_title %}Park-Wise Monitoring{% endblock %}
+{% block admin_page_subtitle %}Municipal parks registry, open issues, and live Park Cleanliness Index{% endblock %}
+
+{% block admin_content %}
+<div class="row g-3 mb-4">
+    {% for pm in park_metrics %}
+    <div class="col-12 col-md-6 col-xl-4">
+        <div class="gis-card p-4 h-100 d-flex flex-column justify-content-between">
+            <div>
+                <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
+                    <div>
+                        <h2 class="h6 fw-bold text-slate-900 mb-1">
+                            <i class="fa-solid fa-tree text-forest me-2"></i>{{ pm.park.name }}
+                        </h2>
+                        <div class="small text-muted">
+                            <i class="fa-solid fa-location-dot me-1"></i>{{ pm.park.location }}
+                        </div>
+                    </div>
+                    <span class="badge {% if pm.cleanliness_index >= 80 %}bg-success-subtle text-success{% elif pm.cleanliness_index >= 50 %}bg-warning-subtle text-warning-emphasis{% else %}bg-danger-subtle text-danger{% endif %} px-2 py-1">
+                        Index: {{ pm.cleanliness_index }}/100
+                    </span>
+                </div>
+
+                <div class="progress my-3" style="height: 8px;">
+                    <div
+                        class="progress-bar {% if pm.cleanliness_index >= 80 %}bg-success{% elif pm.cleanliness_index >= 50 %}bg-warning{% else %}bg-danger{% endif %}"
+                        style="width: {{ pm.cleanliness_index }}%;"
+                    ></div>
+                </div>
+
+                <div class="row text-center small g-2 mb-3">
+                    <div class="col-4">
+                        <div class="p-2 rounded bg-light">
+                            <div class="text-muted">Total</div>
+                            <strong class="text-slate-900">{{ pm.total_complaints }}</strong>
+                        </div>
+                    </div>
+                    <div class="col-4">
+                        <div class="p-2 rounded bg-light">
+                            <div class="text-muted">Open</div>
+                            <strong class="text-warning-emphasis">{{ pm.open_complaints }}</strong>
+                        </div>
+                    </div>
+                    <div class="col-4">
+                        <div class="p-2 rounded bg-light">
+                            <div class="text-muted">Resolved</div>
+                            <strong class="text-success">{{ pm.resolved_complaints }}</strong>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <a
+                href="{{ url_for('admin.complaints', park_id=pm.park.id) }}"
+                class="btn btn-outline-primary btn-sm w-100"
+            >
+                <i class="fa-solid fa-filter me-1"></i>View Park Complaints
+            </a>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}

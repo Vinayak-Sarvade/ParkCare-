@@ -1,0 +1,104 @@
+{% extends "dashboard/admin_layout.html" %}
+
+{% block title %}Worker Management | ParkCare Admin{% endblock %}
+{% block admin_page_title %}Worker Management{% endblock %}
+{% block admin_page_subtitle %}Maintenance crew availability, active workloads, and task completion{% endblock %}
+
+{% block admin_content %}
+<div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-2 mb-4">
+    <div>
+        <h1 class="h3 fw-bold text-forest mb-1">Worker Management</h1>
+        <p class="text-forest-muted small mb-0">
+            Monitor maintenance worker availability, active workloads, and completed tasks.
+        </p>
+    </div>
+    <span class="badge bg-success-subtle text-forest px-3 py-2">
+        {{ worker_summaries|length }} Registered Worker{% if worker_summaries|length != 1 %}s{% endif %}
+    </span>
+</div>
+
+<div class="parkcare-card overflow-hidden mb-4">
+    {% if worker_summaries %}
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+                <tr class="small text-forest-muted text-uppercase">
+                    <th class="ps-4">Worker Name</th>
+                    <th>Email</th>
+                    <th>Availability</th>
+                    <th>Active Assigned</th>
+                    <th>Completed Tasks</th>
+                    <th class="pe-4 text-end">Details</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in worker_summaries %}
+                <tr>
+                    <td class="ps-4 fw-semibold text-forest">{{ item.worker.full_name }}</td>
+                    <td class="small text-forest-muted">{{ item.worker.email }}</td>
+                    <td>
+                        {% if item.availability == 'Available' %}
+                        <span class="badge bg-success-subtle text-success">Available</span>
+                        {% elif item.availability == 'Busy' %}
+                        <span class="badge bg-warning-subtle text-warning-emphasis">Busy</span>
+                        {% else %}
+                        <span class="badge bg-secondary-subtle text-secondary">Unavailable</span>
+                        {% endif %}
+                    </td>
+                    <td class="fw-semibold">{{ item.active_count }}</td>
+                    <td class="fw-semibold text-success">{{ item.completed_count }}</td>
+                    <td class="pe-4 text-end">
+                        <a href="{{ url_for('admin.worker_detail', worker_id=item.worker.id) }}" class="btn btn-outline-forest btn-sm">
+                            View Profile
+                        </a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <div class="p-4 p-md-5 text-center bg-white">
+        <div class="icon-pill mx-auto mb-3"><i class="bi bi-people"></i></div>
+        <h2 class="h5 fw-bold text-forest mb-1">No Workers Registered Yet</h2>
+        <p class="small text-forest-muted mb-0">
+            Park maintenance staff who register with the Worker role will appear here for task assignment.
+        </p>
+    </div>
+    {% endif %}
+</div>
+
+{% if assignable_complaints and worker_summaries %}
+<div class="parkcare-card p-4">
+    <h2 class="h5 fw-bold text-forest mb-3">Verified Complaints Ready for Assignment</h2>
+    <div class="table-responsive">
+        <table class="table table-sm align-middle mb-0">
+            <thead>
+                <tr class="small text-forest-muted text-uppercase">
+                    <th>Complaint #</th>
+                    <th>Park</th>
+                    <th>Priority</th>
+                    <th>Status</th>
+                    <th class="text-end">Assign</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for c in assignable_complaints %}
+                <tr>
+                    <td class="fw-semibold text-forest">{{ c.complaint_number }}</td>
+                    <td class="small">{{ c.resolved_park_name }}</td>
+                    <td><span class="badge priority-badge priority-{{ c.priority|lower }}">{{ c.priority }}</span></td>
+                    <td><span class="badge status-badge status-{{ c.status|lower|replace(' ', '-') }}">{{ c.status }}</span></td>
+                    <td class="text-end">
+                        <a href="{{ url_for('admin.complaint_detail', complaint_id=c.id) }}" class="btn btn-outline-forest btn-sm">
+                            Assign / Reassign
+                        </a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endif %}
+{% endblock %}

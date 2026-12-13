@@ -1,0 +1,91 @@
+{% extends "dashboard/citizen_layout.html" %}
+
+{% block title %}Complaint Submitted | ParkCare{% endblock %}
+
+{% block citizen_content %}
+<div class="row justify-content-center">
+    <div class="col-12 col-xl-9">
+        <div class="parkcare-card overflow-hidden">
+            <div class="dashboard-banner p-4 p-md-5 text-white">
+                <div class="d-flex align-items-center gap-3">
+                    <div class="bg-white text-success rounded-circle d-inline-flex align-items-center justify-content-center flex-shrink-0" style="width: 3.5rem; height: 3.5rem;">
+                        <i class="bi bi-check-lg fs-2"></i>
+                    </div>
+                    <div>
+                        <span class="badge bg-light text-forest text-uppercase mb-1">Complaint Registered</span>
+                        <h1 class="h3 fw-bold mb-1">Thank You! Your Complaint Has Been Submitted</h1>
+                        <p class="small text-white-50 mb-0">
+                            Save your complaint number below to track maintenance updates.
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="p-4 p-md-5 bg-white">
+                <div class="p-3 p-md-4 rounded-3 border bg-light mb-4 d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-2">
+                    <div>
+                        <div class="small text-forest-muted text-uppercase fw-semibold">Unique Complaint Number</div>
+                        <div class="h4 fw-bold text-forest mb-0">{{ complaint.complaint_number }}</div>
+                    </div>
+                    <div class="d-flex gap-2">
+                        <span class="badge status-badge status-{{ complaint.status|lower|replace(' ', '-') }} px-3 py-2">
+                            {{ complaint.status }}
+                        </span>
+                        <span class="badge priority-badge priority-{{ complaint.priority|lower }} px-3 py-2">
+                            Priority: {{ complaint.priority }}
+                        </span>
+                    </div>
+                </div>
+
+                <div class="row g-4 mb-4">
+                    <div class="col-12 col-md-7">
+                        <h2 class="h6 fw-bold text-forest text-uppercase mb-2">Submission Summary</h2>
+                        <ul class="list-unstyled small text-forest-muted d-grid gap-2 mb-0">
+                            <li><strong class="text-forest">Title:</strong> {{ complaint.title }}</li>
+                            <li><strong class="text-forest">Park:</strong> {{ complaint.resolved_park_name }}</li>
+                            <li><strong class="text-forest">Category:</strong> {{ complaint.category }}</li>
+                            <li><strong class="text-forest">Description:</strong> {{ complaint.description }}</li>
+                            {% if complaint.location_note %}
+                            <li><strong class="text-forest">Location Note:</strong> {{ complaint.location_note }}</li>
+                            {% endif %}
+                            {% if complaint.latitude is not none and complaint.longitude is not none %}
+                            <li>
+                                <strong class="text-forest">GPS Coordinates:</strong>
+                                {{ "%.6f"|format(complaint.latitude) }}, {{ "%.6f"|format(complaint.longitude) }}
+                            </li>
+                            {% endif %}
+                            <li><strong class="text-forest">Submitted At:</strong> {{ complaint.created_at.strftime('%Y-%m-%d %H:%M UTC') }}</li>
+                        </ul>
+                    </div>
+
+                    {% if complaint.image_filename %}
+                    <div class="col-12 col-md-5">
+                        <h2 class="h6 fw-bold text-forest text-uppercase mb-2">Uploaded Photo</h2>
+                        <div class="border rounded-3 p-2 bg-light text-center">
+                            <img
+                                src="{{ url_for('citizen.uploaded_image', filename=complaint.image_filename) }}"
+                                alt="Submitted complaint evidence"
+                                class="img-fluid rounded-2"
+                                style="max-height: 220px; object-fit: contain;"
+                            >
+                        </div>
+                    </div>
+                    {% endif %}
+                </div>
+
+                <div class="d-flex flex-wrap gap-2 pt-3 border-top">
+                    <a href="{{ url_for('citizen.complaints') }}" class="btn btn-forest px-4">
+                        <i class="bi bi-card-checklist me-1"></i>View My Complaints
+                    </a>
+                    <a href="{{ url_for('citizen.complaint_detail', complaint_id=complaint.id) }}" class="btn btn-outline-forest px-4">
+                        View Full Details
+                    </a>
+                    <a href="{{ url_for('citizen.dashboard') }}" class="btn btn-light border text-forest px-4">
+                        Back to Dashboard
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

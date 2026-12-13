@@ -1,0 +1,106 @@
+{% extends "dashboard/citizen_layout.html" %}
+
+{% block title %}Park Map | ParkCare{% endblock %}
+
+{% block extra_head %}
+<link
+    rel="stylesheet"
+    href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+    crossorigin=""
+>
+{% endblock %}
+
+{% block citizen_content %}
+<div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-2 mb-4">
+    <div>
+        <h1 class="h3 fw-bold text-forest mb-1">Interactive Park &amp; Complaint Map</h1>
+        <p class="text-forest-muted small mb-0">
+            Explore public parks, filter your geotagged complaints by status, or locate yourself via GPS.
+        </p>
+    </div>
+    <a href="{{ url_for('citizen.dashboard') }}" class="btn btn-outline-forest btn-sm">
+        <i class="bi bi-arrow-left me-1"></i>Back to Dashboard
+    </a>
+</div>
+
+<div class="parkcare-card p-3 p-md-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+        <form id="parkMapSearchForm" class="d-flex gap-2" role="search">
+            <input
+                type="search"
+                id="parkMapSearchInput"
+                class="form-control form-control-sm"
+                placeholder="Search park, ID, or place..."
+                aria-label="Search park map"
+            >
+            <button type="submit" class="btn btn-forest btn-sm">Search</button>
+        </form>
+
+        <div class="d-flex flex-wrap gap-2 align-items-center">
+            <select id="parkMapStatusFilter" class="form-select form-select-sm" style="width: 150px;" aria-label="Filter complaints by status">
+                <option value="">All Statuses</option>
+                <option value="Submitted">Submitted</option>
+                <option value="Verified">Verified</option>
+                <option value="Assigned">Assigned</option>
+                <option value="In Progress">In Progress</option>
+                <option value="Resolved">Resolved</option>
+                <option value="Closed">Closed</option>
+                <option value="Rejected">Rejected</option>
+            </select>
+            <button type="button" id="parkMapLocateBtn" class="btn btn-outline-forest btn-sm">
+                <i class="bi bi-crosshair me-1"></i>Current Location
+            </button>
+            <div class="btn-group btn-group-sm" role="group" aria-label="Map zoom controls">
+                <button type="button" id="parkMapZoomIn" class="btn btn-light border" title="Zoom in">+</button>
+                <button type="button" id="parkMapZoomOut" class="btn btn-light border" title="Zoom out">&minus;</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="citizenParkMap" class="rounded-3 border" style="height: 460px; width: 100%;"></div>
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mt-3 small text-forest-muted">
+        <span id="parkMapStatusText">
+            <i class="bi bi-info-circle me-1"></i>
+            Showing {{ park_markers|length }} parks and {{ map_markers|length }} geotagged complaint(s).
+        </span>
+        <div class="d-flex flex-wrap gap-3">
+            <span><i class="bi bi-tree-fill text-success me-1"></i>Park</span>
+            <span><i class="bi bi-geo-alt-fill text-warning me-1"></i>Submitted</span>
+            <span><i class="bi bi-geo-alt-fill text-primary me-1"></i>In Progress</span>
+            <span><i class="bi bi-geo-alt-fill text-success me-1"></i>Resolved</span>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+<script src="{{ url_for('static', filename='js/parkcare_map.js') }}"></script>
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+    if (!window.ParkCareMap) {
+        return;
+    }
+    window.ParkCareMap.initInteractiveMap({
+        elementId: "citizenParkMap",
+        parks: {{ park_markers|tojson }},
+        complaints: {{ map_markers|tojson }},
+        zoomInId: "parkMapZoomIn",
+        zoomOutId: "parkMapZoomOut",
+        locateBtnId: "parkMapLocateBtn",
+        searchFormId: "parkMapSearchForm",
+        searchInputId: "parkMapSearchInput",
+        statusFilterId: "parkMapStatusFilter",
+        statusTextId: "parkMapStatusText",
+        renderPopup: (item, esc) =>
+            `<div class="small">` +
+            `<strong>${esc(item.display_id)}</strong><br>` +
+            `${esc(item.park_name)}<br>` +
+            `Category: ${esc(item.category)}<br>` +
+            `Priority: ${esc(item.priority)} &middot; Status: <strong>${esc(item.status)}</strong><br>` +
+            `<a href="/citizen/complaints/${item.id}">View Details</a>` +
+            `</div>`
+    });
+});
+</script>
+{% endblock %}

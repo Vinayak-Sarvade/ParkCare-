@@ -1,0 +1,38 @@
+{% extends "dashboard/citizen_layout.html" %}
+
+{% block title %}Report Complaint | ParkCare{% endblock %}
+
+{% block citizen_content %}
+<div class="mb-4">
+    <h1 class="h3 fw-bold text-forest mb-1">Report a Park Maintenance Complaint</h1>
+    <p class="text-forest-muted small mb-0">
+        Guided complaint submission workspace for citizens.
+    </p>
+</div>
+
+<div class="parkcare-card p-4 p-md-5">
+    <div class="d-flex align-items-start gap-3 mb-3">
+        <span class="icon-pill flex-shrink-0"><i class="bi bi-hourglass-top"></i></span>
+        <div>
+            <span class="badge bg-success-subtle text-forest mb-2">Scheduled for Stage 4</span>
+            <h2 class="h5 fw-bold text-forest mb-2">Complaint Submission Opens Next</h2>
+            <p class="text-forest-muted small mb-0">
+                The interactive complaint submission workflow (park selection, issue category, photo upload,
+                and Leaflet map pinning) will be enabled in Stage 4 so every submission creates a verified ticket in SQLite.
+            </p>
+        </div>
+    </div>
+
+    <div class="d-flex flex-wrap gap-2 mt-4">
+        <a href="{{ url_for('citizen.dashboard') }}" class="btn btn-forest btn-sm px-3">
+            <i class="bi bi-grid-1x2 me-1"></i>Back to Dashboard
+        </a>
+        <a href="{{ url_for('citizen.complaints') }}" class="btn btn-outline-forest btn-sm px-3">
+            View My Complaints
+        </a>
+        <a href="{{ url_for('citizen.park_map') }}" class="btn btn-outline-forest btn-sm px-3">
+            Open Park Map
+        </a>
+    </div>
+</div>
+{% endblock %}

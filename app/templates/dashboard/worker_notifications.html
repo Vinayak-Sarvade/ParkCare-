@@ -1,0 +1,43 @@
+{% extends "dashboard/worker_layout.html" %}
+
+{% block title %}Notifications | ParkCare Worker{% endblock %}
+
+{% block worker_content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h1 class="h3 fw-bold text-forest mb-1">Assignment Notifications</h1>
+        <p class="text-forest-muted small mb-0">Alerts generated when administrators assign or reassign tasks to you.</p>
+    </div>
+    {% if notifications %}
+    <form method="post" action="{{ url_for('worker.mark_notifications_read') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button type="submit" class="btn btn-outline-forest btn-sm">Mark All Read</button>
+    </form>
+    {% endif %}
+</div>
+
+<div class="parkcare-card overflow-hidden">
+    {% if notifications %}
+    <div class="list-group list-group-flush">
+        {% for n in notifications %}
+        <div class="list-group-item p-3 p-md-4 {% if not n.is_read %}bg-light{% endif %}">
+            <div class="d-flex justify-content-between align-items-start gap-2">
+                <div>
+                    <div class="fw-bold text-forest">{{ n.title }}</div>
+                    <p class="small text-forest-muted mb-2">{{ n.message }}</p>
+                    {% if n.complaint_id %}
+                    <a href="{{ url_for('worker.complaint_detail', complaint_id=n.complaint_id) }}" class="btn btn-outline-forest btn-sm">
+                        Open Task
+                    </a>
+                    {% endif %}
+                </div>
+                <span class="small text-forest-muted">{{ n.created_at.strftime('%Y-%m-%d %H:%M UTC') }}</span>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="p-5 text-center small text-forest-muted">No notifications yet.</div>
+    {% endif %}
+</div>
+{% endblock %}

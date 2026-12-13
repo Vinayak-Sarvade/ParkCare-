@@ -1,0 +1,94 @@
+<!-- ParkCare AI – Your Smart Green Assistant (Floating Widget) -->
+<div class="parkcare-ai-widget" id="parkcareAiWidgetRoot" data-mode="widget">
+    <div id="parkcareAiPanel" class="parkcare-ai-panel shadow-lg border d-none" role="dialog" aria-label="ParkCare AI – Your Smart Green Assistant">
+        <div class="parkcare-ai-header p-3 text-white d-flex justify-content-between align-items-center gap-2">
+            <div class="d-flex align-items-center gap-2 min-w-0">
+                <span class="parkcare-ai-avatar">
+                    <i class="bi bi-stars"></i>
+                </span>
+                <div class="min-w-0">
+                    <div class="fw-bold small lh-sm text-truncate">ParkCare AI</div>
+                    <div class="text-white-50 text-truncate" style="font-size: 0.72rem;">Your Smart Green Assistant</div>
+                </div>
+            </div>
+            <div class="d-flex align-items-center gap-1 flex-shrink-0">
+                <a
+                    href="{{ url_for('parkcare_ai.chat_page') }}"
+                    class="btn btn-sm text-white-50 p-1"
+                    title="Open full-page ParkCare AI"
+                    aria-label="Open full-page ParkCare AI"
+                >
+                    <i class="bi bi-arrows-fullscreen"></i>
+                </a>
+                <button
+                    type="button"
+                    id="parkcareAiClearBtn"
+                    class="btn btn-sm text-white-50 p-1"
+                    title="Clear conversation"
+                    aria-label="Clear conversation"
+                >
+                    <i class="bi bi-trash3"></i>
+                </button>
+                <button
+                    type="button"
+                    id="parkcareAiCloseBtn"
+                    class="btn-close btn-close-white btn-sm ms-1"
+                    aria-label="Close ParkCare AI"
+                ></button>
+            </div>
+        </div>
+
+        <div id="parkcareAiStatusBar" class="px-3 py-1 bg-light border-bottom small d-flex justify-content-between align-items-center">
+            <span id="parkcareAiStatusText" class="text-forest-muted" style="font-size: 0.74rem;">Connecting...</span>
+            <span id="parkcareAiStatusBadge" class="badge bg-success-subtle text-forest">Smart Green AI</span>
+        </div>
+
+        <div id="parkcareAiMessages" class="parkcare-ai-messages p-3 d-flex flex-column gap-2"></div>
+
+        <!-- Typing Indicator -->
+        <div id="parkcareAiTyping" class="px-3 pb-2 d-none">
+            <div class="parkcare-ai-bubble parkcare-ai-bubble-bot d-inline-flex align-items-center gap-2 py-2 px-3">
+                <span class="typing-dots" aria-hidden="true"><span></span><span></span><span></span></span>
+                <span class="small text-forest-muted">ParkCare AI is thinking...</span>
+            </div>
+        </div>
+
+        <!-- Suggested Questions -->
+        <div class="px-3 py-2 bg-white border-top d-flex flex-wrap gap-1" id="parkcareAiSuggestions">
+            <button type="button" class="btn btn-light border btn-sm py-0 px-2 parkcare-ai-chip" data-prompt="How do urban trees cool cities and improve air quality?">
+                Trees &amp; environment
+            </button>
+            <button type="button" class="btn btn-light border btn-sm py-0 px-2 parkcare-ai-chip" data-prompt="How do I report and track a complaint on ParkCare?">
+                ParkCare guide
+            </button>
+            <button type="button" class="btn btn-light border btn-sm py-0 px-2 parkcare-ai-chip" data-prompt="What are best practices for park waste management and safety?">
+                Waste &amp; safety
+            </button>
+        </div>
+
+        <form id="parkcareAiForm" class="p-2 border-top bg-white d-flex gap-2">
+            <input
+                type="text"
+                id="parkcareAiInput"
+                class="form-control form-control-sm"
+                placeholder="Ask ParkCare AI anything..."
+                maxlength="2000"
+                autocomplete="off"
+                required
+            >
+            <button type="submit" id="parkcareAiSendBtn" class="btn btn-forest btn-sm px-3" aria-label="Send message">
+                <i class="bi bi-send-fill"></i>
+            </button>
+        </form>
+    </div>
+
+    <button
+        type="button"
+        id="parkcareAiToggleBtn"
+        class="btn btn-forest rounded-pill shadow px-3 py-2 d-flex align-items-center gap-2"
+        aria-label="Open ParkCare AI – Your Smart Green Assistant"
+    >
+        <i class="bi bi-stars"></i>
+        <span class="small fw-semibold">ParkCare AI</span>
+    </button>
+</div>

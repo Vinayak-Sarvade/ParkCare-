@@ -1,0 +1,412 @@
+{% extends "dashboard/admin_layout.html" %}
+
+{% block title %}Complaint {{ complaint.complaint_number }} | ParkCare Admin{% endblock %}
+{% block admin_page_title %}Complaint {{ complaint.complaint_number }}{% endblock %}
+{% block admin_page_subtitle %}Inspection, verification, worker assignment, and lifecycle audit history{% endblock %}
+
+{% block admin_extra_head %}
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
+{% endblock %}
+
+{% block admin_content %}
+<div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-2 mb-4">
+    <div>
+        <a href="{{ url_for('admin.complaints') }}" class="btn btn-outline-forest btn-sm mb-2">
+            <i class="bi bi-arrow-left me-1"></i>Back to Complaints
+        </a>
+        <div class="d-flex align-items-center gap-2 flex-wrap">
+            <h1 class="h3 fw-bold text-forest mb-0">{{ complaint.complaint_number }}</h1>
+            <span class="badge status-badge status-{{ complaint.status|lower|replace(' ', '-') }} px-3 py-2">
+                {{ complaint.status }}
+            </span>
+            <span class="badge priority-badge priority-{{ complaint.priority|lower }} px-3 py-2">
+                Priority: {{ complaint.priority }}
+                {% if complaint.priority_verified %}(Verified){% else %}(Unverified){% endif %}
+            </span>
+        </div>
+    </div>
+</div>
+
+{% if complaint.status == 'Rejected' and complaint.rejection_reason %}
+<div class="alert alert-danger shadow-sm mb-4" role="alert">
+    <strong>Rejection Reason:</strong> {{ complaint.rejection_reason }}
+</div>
+{% endif %}
+
+<div class="row g-4">
+    <!-- Left Column: Details, Photo, Map, History -->
+    <div class="col-12 col-xl-7 d-flex flex-column gap-4">
+        <div class="parkcare-card p-4">
+            <h2 class="h5 fw-bold text-forest mb-3">{{ complaint.title }}</h2>
+            <p class="text-dark mb-4">{{ complaint.description }}</p>
+
+            <div class="row g-3 small text-forest-muted">
+                <div class="col-sm-6">
+                    <div><strong class="text-forest">Citizen:</strong> {{ complaint.citizen.full_name if complaint.citizen else 'Unknown' }}</div>
+                    <div><strong class="text-forest">Email:</strong> {{ complaint.citizen.email if complaint.citizen else 'N/A' }}</div>
+                    <div><strong class="text-forest">Park:</strong> {{ complaint.resolved_park_name }}</div>
+                </div>
+                <div class="col-sm-6">
+                    <div><strong class="text-forest">Category:</strong> {{ complaint.category }}</div>
+                    <div><strong class="text-forest">Submitted:</strong> {{ complaint.created_at.strftime('%Y-%m-%d %H:%M UTC') }}</div>
+                    <div><strong class="text-forest">Last Updated:</strong> {{ complaint.updated_at.strftime('%Y-%m-%d %H:%M UTC') }}</div>
+                </div>
+            </div>
+
+            {% if complaint.location_note %}
+            <div class="mt-3 pt-3 border-top small text-forest-muted">
+                <strong class="text-forest">Location Note:</strong> {{ complaint.location_note }}
+            </div>
+            {% endif %}
+        </div>
+
+        <div class="row g-4">
+            <div class="col-12 col-md-6">
+                <div class="parkcare-card p-4 h-100">
+                    <h2 class="h6 fw-bold text-forest text-uppercase mb-3">Uploaded Photograph</h2>
+                    {% if complaint.image_filename %}
+                    <div class="border rounded-3 p-2 bg-light text-center">
+                        <img
+                            src="{{ url_for('admin.uploaded_image', filename=complaint.image_filename) }}"
+                            alt="Uploaded complaint photo"
+                            class="img-fluid rounded-2"
+                            style="max-height: 240px; object-fit: contain;"
+                        >
+                    </div>
+                    {% else %}
+                    <p class="small text-forest-muted mb-0">No photograph was uploaded with this complaint.</p>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="col-12 col-md-6">
+                <div class="parkcare-card p-4 h-100">
+                    <h2 class="h6 fw-bold text-forest text-uppercase mb-2">Location &amp; GPS</h2>
+                    {% if complaint.latitude is not none and complaint.longitude is not none %}
+                    <div class="small text-forest-muted mb-2">
+                        <strong>GPS:</strong> {{ "%.6f"|format(complaint.latitude) }}, {{ "%.6f"|format(complaint.longitude) }}
+                    </div>
+                    {% else %}
+                    <div class="small text-forest-muted mb-2">
+                        No GPS coordinates provided (showing park reference point).
+                    </div>
+                    {% endif %}
+                    <div id="adminComplaintMap" class="rounded-3 border" style="height: 210px; width: 100%;"></div>
+                </div>
+            </div>
+        </div>
+
+        {% set done_task = complaint.completed_assignment %}
+        {% if done_task and (done_task.completion_notes or done_task.completion_image_filename) %}
+        <div class="gis-card p-4 border-success-subtle">
+            <h2 class="h5 fw-bold text-success mb-3">
+                <i class="fa-solid fa-circle-check me-2"></i>Worker Resolution &amp; Completion Proof
+            </h2>
+            <div class="small text-muted mb-2">
+                Completed by <strong class="text-slate-900">{{ done_task.worker.full_name }}</strong>
+                {% if done_task.completed_at %} on {{ done_task.completed_at.strftime('%Y-%m-%d %H:%M UTC') }}{% endif %}
+            </div>
+            {% if done_task.completion_notes %}
+            <p class="text-dark mb-3">{{ done_task.completion_notes }}</p>
+            {% endif %}
+            {% if done_task.completion_image_filename %}
+            <div class="border rounded-3 p-2 bg-light d-inline-block">
+                <img
+                    src="{{ url_for('admin.uploaded_image', filename=done_task.completion_image_filename) }}"
+                    alt="Worker completion photograph"
+                    class="img-fluid rounded-2"
+                    style="max-height: 240px; object-fit: contain;"
+                >
+            </div>
+            {% endif %}
+        </div>
+        {% endif %}
+
+        <!-- Status History -->
+        <div class="parkcare-card p-4">
+            <h2 class="h5 fw-bold text-forest mb-3">
+                <i class="bi bi-clock-history me-2"></i>Status History
+            </h2>
+            {% if complaint.status_history %}
+            <div class="list-group list-group-flush">
+                {% for entry in complaint.status_history %}
+                <div class="list-group-item px-0 py-3">
+                    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+                        <div>
+                            {% if entry.old_status %}
+                            <span class="badge bg-light text-dark border">{{ entry.old_status }}</span>
+                            <i class="bi bi-arrow-right mx-1 text-forest-muted"></i>
+                            {% endif %}
+                            <span class="badge status-badge status-{{ entry.new_status|lower|replace(' ', '-') }}">
+                                {{ entry.new_status }}
+                            </span>
+                        </div>
+                        <span class="small text-forest-muted">
+                            {{ entry.created_at.strftime('%Y-%m-%d %H:%M UTC') }}
+                            &middot; by {{ entry.actor.full_name if entry.actor else 'System' }}
+                        </span>
+                    </div>
+                    {% if entry.note %}
+                    <div class="small text-forest-muted mt-1">{{ entry.note }}</div>
+                    {% endif %}
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <p class="small text-forest-muted mb-0">No status history entries recorded yet.</p>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Right Column: Admin Review, AI Insights, Priority, Lifecycle & Worker Assignment -->
+    <div class="col-12 col-xl-5 d-flex flex-column gap-4">
+        <!-- AI Insights & Duplicate Detection Card -->
+        <div class="gis-card p-4 border-success-subtle">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+                <h2 class="h6 fw-bold text-forest text-uppercase mb-0">
+                    <i class="fa-solid fa-wand-magic-sparkles me-2"></i>AI Analysis &amp; Insights
+                </h2>
+                <span class="badge bg-success-subtle text-forest">AI Generated</span>
+            </div>
+            <ul class="list-unstyled small text-muted d-grid gap-2 mb-0">
+                <li>
+                    <strong class="text-slate-900">AI Suggested Category:</strong>
+                    {{ complaint.ai_suggested_category or 'Manual selection' }}
+                </li>
+                <li>
+                    <strong class="text-slate-900">AI Predicted Priority:</strong>
+                    {{ complaint.suggested_priority or complaint.priority }}
+                    {% if complaint.ai_priority_reason %}
+                    <div class="text-muted mt-1">{{ complaint.ai_priority_reason }}</div>
+                    {% endif %}
+                </li>
+                {% if complaint.ai_image_analysis %}
+                <li>
+                    <strong class="text-slate-900">AI Image Note:</strong> {{ complaint.ai_image_analysis }}
+                </li>
+                {% endif %}
+                {% if complaint.ai_duplicate_warning or duplicate_matches %}
+                <li class="text-warning-emphasis">
+                    <strong>Duplicate Alert:</strong>
+                    {{ complaint.ai_duplicate_warning or 'Potential nearby similar complaints detected:' }}
+                    {% if duplicate_matches %}
+                    <div class="mt-1 d-flex flex-wrap gap-1">
+                        {% for dup in duplicate_matches %}
+                        <a href="{{ url_for('admin.complaint_detail', complaint_id=dup.id) }}" class="badge bg-warning-subtle text-warning-emphasis text-decoration-none">
+                            {{ dup.complaint_number }} ({{ dup.similarity_pct }}%)
+                        </a>
+                        {% endfor %}
+                    </div>
+                    {% endif %}
+                </li>
+                {% endif %}
+            </ul>
+        </div>
+
+        <!-- Verification & Rejection -->
+        {% if complaint.status in ('Submitted', 'Pending') %}
+        <div class="parkcare-card p-4">
+            <h2 class="h5 fw-bold text-forest mb-3">
+                <i class="bi bi-patch-check me-2"></i>Verify Complaint
+            </h2>
+            <form method="post" action="{{ url_for('admin.verify_complaint_action', complaint_id=complaint.id) }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <div class="mb-3">
+                    <label for="verifyPriority" class="form-label small fw-semibold text-forest">Confirm or Adjust Priority</label>
+                    <select class="form-select form-select-sm" id="verifyPriority" name="priority">
+                        {% for prio in priorities %}
+                        <option value="{{ prio }}" {% if complaint.priority == prio %}selected{% endif %}>{{ prio }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="mb-3">
+                    <label for="verifyNote" class="form-label small fw-semibold text-forest">Verification Note (Optional)</label>
+                    <input type="text" class="form-control form-control-sm" id="verifyNote" name="note" placeholder="Confirmed valid maintenance issue">
+                </div>
+                <button type="submit" class="btn btn-forest btn-sm w-100">
+                    <i class="bi bi-check2-circle me-1"></i>Verify Complaint
+                </button>
+            </form>
+        </div>
+        {% endif %}
+
+        <!-- Change / Verify Priority -->
+        <div class="parkcare-card p-4">
+            <h2 class="h6 fw-bold text-forest text-uppercase mb-3">Priority Management</h2>
+            <form method="post" action="{{ url_for('admin.update_priority_action', complaint_id=complaint.id) }}" class="d-flex gap-2">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <select class="form-select form-select-sm" name="priority" aria-label="Priority level">
+                    {% for prio in priorities %}
+                    <option value="{{ prio }}" {% if complaint.priority == prio %}selected{% endif %}>{{ prio }}</option>
+                    {% endfor %}
+                </select>
+                <button type="submit" class="btn btn-outline-forest btn-sm px-3 flex-shrink-0">Update</button>
+            </form>
+        </div>
+
+        <!-- Worker Assignment -->
+        <div class="parkcare-card p-4">
+            <h2 class="h5 fw-bold text-forest mb-2">
+                <i class="bi bi-person-workspace me-2"></i>Worker Assignment
+            </h2>
+            {% set current_assign = complaint.active_assignment %}
+            {% if current_assign %}
+            <div class="alert alert-success small py-2 mb-3">
+                Currently assigned to <strong>{{ current_assign.worker.full_name }}</strong>
+                ({{ current_assign.assigned_at.strftime('%Y-%m-%d %H:%M UTC') }}).
+            </div>
+            {% endif %}
+
+            {% if complaint.status in ('Verified', 'Assigned') %}
+                {% if recommended_workers %}
+                <div class="p-3 rounded-3 bg-light border mb-3">
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <span class="small fw-bold text-forest">
+                            <i class="fa-solid fa-sparkles me-1"></i>AI Recommended Workers
+                        </span>
+                        <span class="badge bg-success-subtle text-forest">Admin Approval Required</span>
+                    </div>
+                    <div class="d-grid gap-2">
+                        {% for rec in recommended_workers[:3] %}
+                        <div class="d-flex justify-content-between align-items-center gap-2 small bg-white p-2 rounded border">
+                            <div>
+                                <strong class="text-slate-900">{{ rec.worker_name }}</strong>
+                                <span class="badge bg-primary-subtle text-royal ms-1">Score {{ rec.score }}</span>
+                                <div class="text-muted" style="font-size: 0.75rem;">{{ rec.reason }}</div>
+                            </div>
+                            <button
+                                type="button"
+                                class="btn btn-outline-forest btn-sm py-0 px-2 select-recommended-worker"
+                                data-worker-id="{{ rec.worker_id }}"
+                            >
+                                Select
+                            </button>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+                {% endif %}
+
+                {% if worker_summaries %}
+                <form method="post" action="{{ url_for('admin.assign_worker_action', complaint_id=complaint.id) }}">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <div class="mb-3">
+                        <label for="workerSelect" class="form-label small fw-semibold text-forest">Select Maintenance Worker</label>
+                        <select class="form-select form-select-sm" id="workerSelect" name="worker_id" required>
+                            <option value="">Choose worker...</option>
+                            {% for ws in worker_summaries %}
+                            <option value="{{ ws.worker.id }}">
+                                {{ ws.worker.full_name }} ({{ ws.availability }} &middot; {{ ws.active_count }} active)
+                            </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label for="assignNotes" class="form-label small fw-semibold text-forest">Assignment Instructions (Optional)</label>
+                        <input type="text" class="form-control form-control-sm" id="assignNotes" name="notes" placeholder="Bring replacement lamp or tools">
+                    </div>
+                    <button type="submit" class="btn btn-forest btn-sm w-100">
+                        {% if complaint.status == 'Assigned' %}Reassign Worker{% else %}Assign Worker{% endif %}
+                    </button>
+                </form>
+                {% else %}
+                <p class="small text-forest-muted mb-0">
+                    No users with the <strong>worker</strong> role are registered yet.
+                </p>
+                {% endif %}
+            {% else %}
+            <p class="small text-forest-muted mb-0">
+                Only complaints in <strong>Verified</strong> or <strong>Assigned</strong> status can be assigned to workers.
+            </p>
+            {% endif %}
+
+            {% if complaint.assignments %}
+            <hr class="my-3">
+            <h3 class="h6 fw-bold text-forest mb-2">Assignment History</h3>
+            <ul class="list-unstyled small text-forest-muted mb-0 d-grid gap-2">
+                {% for a in complaint.assignments %}
+                <li class="border-bottom pb-2">
+                    <strong class="text-forest">{{ a.worker.full_name }}</strong>
+                    <span class="badge bg-light text-dark border ms-1">{{ a.assignment_status }}</span>
+                    <div class="text-muted">{{ a.assigned_at.strftime('%Y-%m-%d %H:%M UTC') }} &middot; by {{ a.admin.full_name }}</div>
+                </li>
+                {% endfor %}
+            </ul>
+            {% endif %}
+        </div>
+
+        <!-- Controlled Lifecycle Status Transitions -->
+        {% if allowed_next_statuses %}
+        <div class="parkcare-card p-4">
+            <h2 class="h6 fw-bold text-forest text-uppercase mb-3">Advance Lifecycle Status</h2>
+            <div class="d-flex flex-wrap gap-2">
+                {% for next_status in allowed_next_statuses if next_status != 'Rejected' %}
+                <form method="post" action="{{ url_for('admin.update_status_action', complaint_id=complaint.id) }}">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <input type="hidden" name="status" value="{{ next_status }}">
+                    <button type="submit" class="btn btn-outline-forest btn-sm">
+                        Mark as {{ next_status }}
+                    </button>
+                </form>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- Reject Complaint (Mandatory Reason) -->
+        {% if complaint.status not in ('Resolved', 'Closed', 'Rejected') %}
+        <div class="parkcare-card p-4 border-danger-subtle">
+            <h2 class="h6 fw-bold text-danger text-uppercase mb-2">Reject Complaint</h2>
+            <form method="post" action="{{ url_for('admin.reject_complaint_action', complaint_id=complaint.id) }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <div class="mb-2">
+                    <label for="rejectionReason" class="form-label small fw-semibold">Mandatory Rejection Reason</label>
+                    <textarea
+                        class="form-control form-control-sm"
+                        id="rejectionReason"
+                        name="rejection_reason"
+                        rows="2"
+                        minlength="5"
+                        placeholder="Explain why this complaint is rejected..."
+                        required
+                    ></textarea>
+                </div>
+                <button type="submit" class="btn btn-outline-danger btn-sm w-100">
+                    Reject Complaint
+                </button>
+            </form>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+    const mapEl = document.getElementById("adminComplaintMap");
+    if (!mapEl || typeof L === "undefined") {
+        return;
+    }
+    const lat = {{ map_lat if map_lat is not none else 40.7829 }};
+    const lng = {{ map_lng if map_lng is not none else -73.9654 }};
+    const map = L.map("adminComplaintMap").setView([lat, lng], 15);
+    L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+        maxZoom: 19,
+        attribution: "&copy; OpenStreetMap"
+    }).addTo(map);
+    L.marker([lat, lng]).addTo(map).bindPopup("{{ complaint.complaint_number }} &mdash; {{ complaint.resolved_park_name }}");
+
+    const workerSelect = document.getElementById("workerSelect");
+    document.querySelectorAll(".select-recommended-worker").forEach((btn) => {
+        btn.addEventListener("click", () => {
+            if (workerSelect) {
+                workerSelect.value = btn.getAttribute("data-worker-id") || "";
+                workerSelect.focus();
+            }
+        });
+    });
+});
+</script>
+{% endblock %}

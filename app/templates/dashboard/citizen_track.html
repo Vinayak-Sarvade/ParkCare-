@@ -1,0 +1,95 @@
+{% extends "dashboard/citizen_layout.html" %}
+
+{% block title %}Track Complaint | ParkCare{% endblock %}
+
+{% block citizen_content %}
+<div class="mb-4">
+    <h1 class="h3 fw-bold text-forest mb-1">Track Existing Complaint</h1>
+    <p class="text-forest-muted small mb-0">
+        Enter your complaint tracking code (e.g. PKC-1001) or numeric ID to view its current status.
+    </p>
+</div>
+
+<div class="parkcare-card p-4 mb-4">
+    <form method="get" action="{{ url_for('citizen.track_complaint') }}" class="row g-2 align-items-center">
+        <div class="col-12 col-md-9">
+            <label for="trackQuery" class="visually-hidden">Complaint ID or Tracking Code</label>
+            <input
+                type="text"
+                class="form-control"
+                id="trackQuery"
+                name="q"
+                value="{{ query_text }}"
+                placeholder="Enter Complaint ID or tracking code (e.g., PKC-1001)"
+                required
+            >
+        </div>
+        <div class="col-12 col-md-3 d-grid">
+            <button type="submit" class="btn btn-forest">
+                <i class="bi bi-search me-1"></i>Track Status
+            </button>
+        </div>
+    </form>
+</div>
+
+{% if searched %}
+    {% if matched_complaint %}
+    <div class="parkcare-card p-4">
+        <div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-2 mb-3">
+            <div>
+                <span class="small text-forest-muted">{{ matched_complaint.display_id }}</span>
+                <h2 class="h5 fw-bold text-forest mb-0">{{ matched_complaint.title }}</h2>
+                <div class="small text-forest-muted">{{ matched_complaint.park_name }} &middot; {{ matched_complaint.category }}</div>
+            </div>
+            <span class="badge status-badge status-{{ matched_complaint.status|lower|replace(' ', '-') }} px-3 py-2">
+                {{ matched_complaint.status }}
+            </span>
+        </div>
+
+        {% if matched_complaint.status == 'Rejected' %}
+        <div class="alert alert-danger small my-3 mb-3">
+            <strong>Complaint Rejected:</strong> {{ matched_complaint.rejection_reason or 'Rejected by administrator.' }}
+        </div>
+        {% else %}
+        <div class="row g-2 text-center small my-3">
+            {% set st = matched_complaint.status %}
+            {% set s_verified = st in ('Verified', 'Assigned', 'In Progress', 'Resolved', 'Closed') %}
+            {% set s_assigned = st in ('Assigned', 'In Progress', 'Resolved', 'Closed') %}
+            {% set s_progress = st in ('In Progress', 'Resolved', 'Closed') %}
+            {% set s_resolved = st in ('Resolved', 'Closed') %}
+            {% set s_closed = st == 'Closed' %}
+            <div class="col-6 col-md-2">
+                <div class="p-2 rounded border bg-success-subtle border-success text-forest fw-semibold">1. Submitted</div>
+            </div>
+            <div class="col-6 col-md-2">
+                <div class="p-2 rounded border {% if s_verified %}bg-success-subtle border-success text-forest fw-semibold{% else %}bg-light text-muted{% endif %}">2. Verified</div>
+            </div>
+            <div class="col-6 col-md-2">
+                <div class="p-2 rounded border {% if s_assigned %}bg-success-subtle border-success text-forest fw-semibold{% else %}bg-light text-muted{% endif %}">3. Assigned</div>
+            </div>
+            <div class="col-6 col-md-2">
+                <div class="p-2 rounded border {% if s_progress %}bg-success-subtle border-success text-forest fw-semibold{% else %}bg-light text-muted{% endif %}">4. In Progress</div>
+            </div>
+            <div class="col-6 col-md-2">
+                <div class="p-2 rounded border {% if s_resolved %}bg-success-subtle border-success text-forest fw-semibold{% else %}bg-light text-muted{% endif %}">5. Resolved</div>
+            </div>
+            <div class="col-6 col-md-2">
+                <div class="p-2 rounded border {% if s_closed %}bg-success-subtle border-success text-forest fw-semibold{% else %}bg-light text-muted{% endif %}">6. Closed</div>
+            </div>
+        </div>
+        {% endif %}
+
+        <a href="{{ url_for('citizen.complaint_detail', complaint_id=matched_complaint.id) }}" class="btn btn-outline-forest btn-sm">
+            View Full Details
+        </a>
+    </div>
+    {% else %}
+    <div class="parkcare-card p-4 text-center">
+        <h2 class="h5 fw-bold text-forest mb-1">No Matching Complaint Found</h2>
+        <p class="small text-forest-muted mb-0">
+            No complaint belonging to your account matched "{{ query_text }}".
+        </p>
+    </div>
+    {% endif %}
+{% endif %}
+{% endblock %}

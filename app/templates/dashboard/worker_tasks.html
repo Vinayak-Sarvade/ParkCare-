@@ -1,0 +1,71 @@
+{% extends "dashboard/worker_layout.html" %}
+
+{% block title %}Assigned Tasks | ParkCare Worker{% endblock %}
+
+{% block worker_content %}
+<div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
+    <div>
+        <h1 class="h3 fw-bold text-forest mb-1">Assigned Tasks</h1>
+        <p class="text-forest-muted small mb-0">Filter active complaints assigned to your account.</p>
+    </div>
+</div>
+
+<div class="d-flex flex-wrap gap-2 mb-4">
+    <a href="{{ url_for('worker.tasks') }}" class="btn btn-sm {% if not selected_filter %}btn-forest{% else %}btn-outline-forest{% endif %}">
+        All Active ({{ stats.pending + stats.in_progress }})
+    </a>
+    {% for st in ('Assigned', 'Accepted', 'In Progress') %}
+    <a href="{{ url_for('worker.tasks', status=st) }}" class="btn btn-sm {% if selected_filter == st %}btn-forest{% else %}btn-outline-forest{% endif %}">
+        {{ st }}
+    </a>
+    {% endfor %}
+</div>
+
+{% if tasks %}
+<div class="row g-4">
+    {% for task in tasks %}
+    {% set c = task.complaint %}
+    <div class="col-12 col-lg-6">
+        <div class="parkcare-card p-4 h-100 d-flex flex-column justify-content-between">
+            <div>
+                <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
+                    <div>
+                        <span class="small fw-bold text-forest">{{ c.complaint_number }}</span>
+                        <h2 class="h5 fw-bold text-forest mb-1">{{ c.title }}</h2>
+                    </div>
+                    <span class="badge status-badge status-{{ c.status|lower|replace(' ', '-') }}">{{ c.status }}</span>
+                </div>
+                <p class="small text-dark mb-3">{{ c.description }}</p>
+                <div class="small text-forest-muted mb-3">
+                    <div><strong>Park:</strong> {{ c.resolved_park_name }} &middot; <strong>Category:</strong> {{ c.category }}</div>
+                    <div><strong>Priority:</strong> {{ c.priority }} &middot; <strong>Assigned:</strong> {{ task.assigned_at.strftime('%Y-%m-%d %H:%M UTC') }}</div>
+                </div>
+            </div>
+            <div class="pt-3 border-top d-flex flex-wrap gap-2">
+                <a href="{{ url_for('worker.complaint_detail', complaint_id=c.id) }}" class="btn btn-outline-forest btn-sm">View Details</a>
+                {% if task.assignment_status == 'Assigned' %}
+                <form method="post" action="{{ url_for('worker.accept_task', complaint_id=c.id) }}" class="d-inline">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button type="submit" class="btn btn-outline-success btn-sm">Accept Task</button>
+                </form>
+                {% endif %}
+                {% if task.assignment_status in ('Assigned', 'Accepted') and c.status == 'Assigned' %}
+                <form method="post" action="{{ url_for('worker.start_work', complaint_id=c.id) }}" class="d-inline">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button type="submit" class="btn btn-forest btn-sm">Start Work</button>
+                </form>
+                {% endif %}
+                {% if task.assignment_status == 'In Progress' and c.status == 'In Progress' %}
+                <a href="{{ url_for('worker.complaint_detail', complaint_id=c.id) }}#resolveSection" class="btn btn-success btn-sm">Mark as Resolved</a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+<div class="parkcare-card p-5 text-center small text-forest-muted">
+    No tasks found for this filter.
+</div>
+{% endif %}
+{% endblock %}

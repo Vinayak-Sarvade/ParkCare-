@@ -1,0 +1,54 @@
+{% extends "dashboard/citizen_layout.html" %}
+
+{% block title %}Citizen Profile | ParkCare{% endblock %}
+
+{% block citizen_content %}
+<div class="mb-4">
+    <h1 class="h3 fw-bold text-forest mb-1">My Profile</h1>
+    <p class="text-forest-muted small mb-0">Your verified ParkCare citizen account details and activity summary.</p>
+</div>
+
+<div class="row g-4">
+    <div class="col-12 col-lg-7">
+        <div class="parkcare-card p-4 h-100">
+            <div class="d-flex align-items-center gap-3 mb-4">
+                <span class="avatar-initials avatar-initials-lg">{{ current_user.full_name[:1]|upper }}</span>
+                <div>
+                    <h2 class="h5 fw-bold text-forest mb-0">{{ current_user.full_name }}</h2>
+                    <span class="badge bg-success-subtle text-forest text-uppercase mt-1">{{ current_user.role }}</span>
+                </div>
+            </div>
+
+            <ul class="list-unstyled small text-forest-muted d-grid gap-2 mb-0">
+                <li><strong class="text-forest">Email Address:</strong> {{ current_user.email }}</li>
+                <li><strong class="text-forest">Account Role:</strong> {{ current_user.role|capitalize }}</li>
+                <li><strong class="text-forest">Member Since:</strong> {{ current_user.created_at.strftime('%B %d, %Y at %H:%M UTC') }}</li>
+            </ul>
+        </div>
+    </div>
+
+    <div class="col-12 col-lg-5">
+        <div class="parkcare-card p-4 h-100">
+            <h2 class="h5 fw-bold text-forest mb-3">Complaint Summary</h2>
+            <ul class="list-group list-group-flush small">
+                <li class="list-group-item d-flex justify-content-between px-0">
+                    <span>Total Submitted</span>
+                    <strong class="text-forest">{{ stats.total }}</strong>
+                </li>
+                <li class="list-group-item d-flex justify-content-between px-0">
+                    <span>Pending</span>
+                    <strong>{{ stats.pending }}</strong>
+                </li>
+                <li class="list-group-item d-flex justify-content-between px-0">
+                    <span>In Progress</span>
+                    <strong>{{ stats.in_progress }}</strong>
+                </li>
+                <li class="list-group-item d-flex justify-content-between px-0">
+                    <span>Resolved</span>
+                    <strong class="text-success">{{ stats.resolved }}</strong>
+                </li>
+            </ul>
+        </div>
+    </div>
+</div>
+{% endblock %}

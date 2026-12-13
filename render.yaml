@@ -1,0 +1,31 @@
+services:
+  - type: web
+    name: parkcare
+    runtime: python
+    plan: starter
+    buildCommand: pip install -r requirements.txt
+    startCommand: gunicorn --bind 0.0.0.0:$PORT --workers 2 --threads 4 --timeout 60 wsgi:app
+    healthCheckPath: /health
+    disk:
+      name: parkcare-data
+      mountPath: /var/data
+      sizeGB: 1
+    envVars:
+      - key: FLASK_ENV
+        value: production
+      - key: FLASK_DEBUG
+        value: "false"
+      - key: SECRET_KEY
+        generateValue: true
+      - key: SESSION_COOKIE_SECURE
+        value: "true"
+      - key: PREFERRED_URL_SCHEME
+        value: https
+      - key: DATABASE_URL
+        value: sqlite:////var/data/parkcare.db
+      - key: UPLOAD_FOLDER
+        value: /var/data/uploads
+      - key: GEMINI_CHAT_MODEL
+        value: gemini-3.1-flash-lite
+      - key: GEMINI_API_KEY
+        sync: false
