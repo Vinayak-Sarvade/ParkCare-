@@ -12,6 +12,7 @@ from app.models.complaint import (
     LIFECYCLE_STATUSES,
     Complaint,
 )
+from app.models.media import UploadedMedia
 from app.models.notification import Notification
 from app.models.park import Park, seed_default_parks
 from app.models.status_history import StatusHistory
@@ -31,4 +32,5 @@ __all__ = [
     "ASSIGNMENT_STATUSES",
     "StatusHistory",
     "Notification",
+    "UploadedMedia",
 ]

@@ -1,12 +1,30 @@
 {% extends "base.html" %}
 
+{% block body_class %}parkcare-dashboard-body{% endblock %}
+
+{% block layout_head %}
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/glass_dashboards.css') }}">
+{% endblock %}
+
 {% block navbar %}
 <!-- Top Navigation for Worker Field Operations Portal -->
-<header class="citizen-topbar sticky-top bg-white border-bottom">
+<header class="citizen-topbar sticky-top">
     <div class="container-fluid px-3 px-lg-4 py-2 d-flex align-items-center justify-content-between gap-2">
         <div class="d-flex align-items-center gap-2 gap-md-3">
             <button
-                class="btn btn-outline-forest btn-sm d-lg-none"
+                class="btn btn-sm pc-topbar-icon-btn d-none d-lg-inline-flex"
+                type="button"
+                data-sidebar-toggle
+                aria-label="Toggle sidebar width"
+                title="Collapse or expand sidebar"
+            >
+                <i class="bi bi-layout-sidebar-inset"></i>
+            </button>
+            <button
+                class="btn btn-sm pc-topbar-icon-btn d-lg-none"
                 type="button"
                 data-bs-toggle="offcanvas"
                 data-bs-target="#workerSidebarOffcanvas"
@@ -17,16 +35,16 @@
             </button>
 
             <a href="{{ url_for('worker.dashboard') }}" class="d-flex align-items-center gap-2 text-decoration-none">
-                <span class="topbar-brand-icon">
+                <span class="admin-sidebar-logo" style="width: 34px; height: 34px; border-radius: 10px;">
                     <i class="bi bi-tree-fill"></i>
                 </span>
-                <span class="fw-bold text-forest fs-5">ParkCare</span>
-                <span class="badge bg-success-subtle text-forest d-none d-sm-inline">Worker</span>
+                <span class="fw-bold text-white fs-5">ParkCare</span>
+                <span class="badge bg-success-subtle text-success d-none d-sm-inline">Worker</span>
             </a>
 
-            <div class="d-none d-md-block border-start ps-3 ms-1">
-                <span class="small text-forest-muted">Welcome,</span>
-                <strong class="small text-forest ms-1">{{ current_user.full_name }}</strong>
+            <div class="d-none d-md-block border-start ps-3 ms-1" style="border-color: rgba(231, 189, 100, 0.22) !important;">
+                <span class="small text-muted">Welcome,</span>
+                <strong class="small text-white ms-1">{{ current_user.full_name }}</strong>
             </div>
         </div>
 
@@ -34,14 +52,14 @@
             <!-- Assignment Notifications Dropdown -->
             <div class="dropdown">
                 <button
-                    class="btn btn-light border position-relative rounded-circle p-2 lh-1"
+                    class="btn position-relative pc-topbar-icon-btn"
                     type="button"
                     id="workerNotificationDropdown"
                     data-bs-toggle="dropdown"
                     aria-expanded="false"
                     aria-label="Worker notifications"
                 >
-                    <i class="bi bi-bell text-forest"></i>
+                    <i class="bi bi-bell"></i>
                     {% if worker_notifications and worker_notifications|length > 0 %}
                     <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-success">
                         {{ worker_notifications|length }}
@@ -49,9 +67,9 @@
                     {% endif %}
                 </button>
                 <div class="dropdown-menu dropdown-menu-end shadow-sm p-0 notification-menu" aria-labelledby="workerNotificationDropdown">
-                    <div class="px-3 py-2 border-bottom bg-light d-flex justify-content-between align-items-center">
-                        <span class="fw-semibold small text-forest">Assignment Alerts</span>
-                        <a href="{{ url_for('worker.notifications') }}" class="small text-forest text-decoration-none">View All</a>
+                    <div class="px-3 py-2 border-bottom d-flex justify-content-between align-items-center">
+                        <span class="fw-semibold small">Assignment Alerts</span>
+                        <a href="{{ url_for('worker.notifications') }}" class="small text-success text-decoration-none">View All</a>
                     </div>
                     {% if worker_notifications %}
                     <div class="list-group list-group-flush">
@@ -60,13 +78,13 @@
                             href="{{ url_for('worker.complaint_detail', complaint_id=n.complaint_id) if n.complaint_id else url_for('worker.notifications') }}"
                             class="list-group-item list-group-item-action py-2 px-3"
                         >
-                            <div class="small fw-semibold text-forest">{{ n.title }}</div>
-                            <div class="small text-forest-muted text-truncate">{{ n.message }}</div>
+                            <div class="small fw-semibold">{{ n.title }}</div>
+                            <div class="small text-muted text-truncate">{{ n.message }}</div>
                         </a>
                         {% endfor %}
                     </div>
                     {% else %}
-                    <div class="p-3 text-center small text-forest-muted">No unread assignment alerts.</div>
+                    <div class="p-3 text-center small text-muted">No unread assignment alerts.</div>
                     {% endif %}
                 </div>
             </div>
@@ -74,17 +92,17 @@
             <!-- Profile Link -->
             <a
                 href="{{ url_for('worker.profile') }}"
-                class="d-flex align-items-center gap-2 text-decoration-none px-2 py-1 rounded-pill profile-chip"
+                class="d-flex align-items-center gap-2 text-decoration-none px-2 py-1 rounded-pill btn-pc-glass"
                 title="Worker Profile"
             >
-                <span class="avatar-initials">{{ current_user.full_name[:1]|upper }}</span>
-                <span class="d-none d-sm-inline small fw-semibold text-forest">{{ current_user.full_name }}</span>
+                <span class="pc-user-avatar" style="width: 30px; height: 30px; font-size: 0.78rem;">{{ current_user.full_name[:1]|upper }}</span>
+                <span class="d-none d-sm-inline small fw-semibold text-white">{{ current_user.full_name }}</span>
             </a>
 
             <!-- Logout -->
             <form action="{{ url_for('auth.logout') }}" method="post" class="d-inline">
                 <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-                <button type="submit" class="btn btn-outline-forest btn-sm px-3">
+                <button type="submit" class="btn btn-pc-glass btn-sm px-3">
                     <i class="bi bi-box-arrow-right me-1"></i>
                     <span class="d-none d-md-inline">Logout</span>
                 </button>
@@ -97,10 +115,11 @@
 {% block flash_messages %}{% endblock %}
 
 {% block content %}
+{% include "partials/_energy_fibres_bg.html" %}
 <div class="citizen-shell d-flex">
-    <!-- Persistent Desktop Forest-Green Sidebar -->
+    <!-- Persistent Desktop Forest-Green Glass Sidebar -->
     <aside class="citizen-sidebar d-none d-lg-flex flex-column p-3 text-white">
-        <div class="px-2 pb-3 mb-2 border-bottom border-white-10">
+        <div class="px-2 pb-3 mb-2 border-bottom border-white-10 pc-sidebar-label">
             <div class="small text-white-50 text-uppercase fw-semibold">Field Operations</div>
             <div class="fw-semibold text-truncate">{{ current_user.full_name }}</div>
         </div>
@@ -127,7 +146,7 @@
     </div>
 
     <!-- Main Worker Content Area -->
-    <div class="citizen-main flex-grow-1 p-3 p-md-4">
+    <div class="citizen-main parkcare-dashboard-content flex-grow-1 p-3 p-md-4">
         {% with messages = get_flashed_messages(with_categories=true) %}
         {% if messages %}
         <div class="mb-3">
@@ -147,3 +166,8 @@
 {% endblock %}
 
 {% block footer %}{% endblock %}
+
+{% block layout_scripts %}
+<script src="{{ url_for('static', filename='js/energy_fibres.js') }}"></script>
+<script src="{{ url_for('static', filename='js/dashboard_effects.js') }}"></script>
+{% endblock %}

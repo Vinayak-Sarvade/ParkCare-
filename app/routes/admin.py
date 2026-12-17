@@ -10,11 +10,9 @@ from flask import (
     flash,
     g,
     jsonify,
-    make_response,
     redirect,
     render_template,
     request,
-    send_from_directory,
     url_for,
 )
 from sqlalchemy import or_, text
@@ -58,6 +56,7 @@ from app.services.complaint_workflow import (
 )
 from app.services.duplicate_detector import detect_potential_duplicates
 from app.services.smart_assignment import recommend_workers_for_complaint
+from app.services.upload_service import serve_uploaded_image_response
 from app.utils.auth import login_required, role_required
 
 
@@ -381,11 +380,7 @@ def uploaded_image(filename: str):
     if complaint is None and completion is None:
         return render_template("errors/403.html", required_roles=("admin",)), 403
 
-    response = make_response(
-        send_from_directory(current_app.config["UPLOAD_FOLDER"], safe_name, as_attachment=False)
-    )
-    response.headers["X-Content-Type-Options"] = "nosniff"
-    return response
+    return serve_uploaded_image_response(safe_name, current_app.config["UPLOAD_FOLDER"])
 
 
 @admin_bp.route("/complaints/<int:complaint_id>/verify", methods=["POST"])
@@ -590,6 +585,49 @@ def toggle_worker_availability(worker_id: int):
     state_label = "Available" if worker.is_available else "Unavailable"
     flash(f"{worker.full_name} marked as {state_label}.", "success")
     return redirect(url_for("admin.worker_detail", worker_id=worker.id))
+
+
+@admin_bp.route("/citizens")
+@login_required
+@role_required("admin")
+def citizens():
+    """List registered citizens with search and live complaint counts."""
+    search_q = request.args.get("q", "").strip()
+    query = User.query.filter_by(role="citizen")
+    if search_q:
+        like_term = f"%{search_q}%"
+        query = query.filter(
+            or_(
+                User.full_name.ilike(like_term),
+                User.email.ilike(like_term),
+            )
+        )
+    citizen_users = query.order_by(User.created_at.desc(), User.id.desc()).all()
+
+    citizen_rows = []
+    for citizen in citizen_users:
+        total_count = citizen.complaints.count()
+        resolved_count = citizen.complaints.filter(
+            Complaint.status.in_(("Resolved", "Closed"))
+        ).count()
+        pending_count = citizen.complaints.filter(
+            Complaint.status.in_(("Submitted", "Verified", "Assigned"))
+        ).count()
+        citizen_rows.append(
+            {
+                "user": citizen,
+                "total": total_count,
+                "pending": pending_count,
+                "resolved": resolved_count,
+            }
+        )
+
+    return render_template(
+        "dashboard/admin_citizens.html",
+        citizen_rows=citizen_rows,
+        search_q=search_q,
+        total_citizens=User.query.filter_by(role="citizen").count(),
+    )
 
 
 @admin_bp.route("/reports")
@@ -879,11 +917,13 @@ def notifications():
 @login_required
 @role_required("admin")
 def settings():
-    """Display admin profile, SQLite health, and system configuration overview."""
+    """Display admin profile, database health, and system configuration overview."""
     try:
         db.session.execute(text("SELECT 1"))
         db_ok = True
-        db_status = "Connected (SQLite via Flask-SQLAlchemy)"
+        dialect = db.engine.dialect.name.upper()
+        label = "SQLite" if dialect == "SQLITE" else ("PostgreSQL" if dialect == "POSTGRESQL" else dialect)
+        db_status = f"Connected ({label} via Flask-SQLAlchemy)"
     except SQLAlchemyError as exc:
         db_ok = False
         db_status = f"Database error: {exc.__class__.__name__}"

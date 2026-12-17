@@ -88,6 +88,9 @@ document.addEventListener("DOMContentLoaded", () => {
     // 2. Chart.js Analytics + Live Filter Updates
     // ------------------------------------------------------------------
     const chartInstances = {};
+    const darkTickColor = "rgba(245, 244, 247, 0.62)";
+    const darkGridColor = "rgba(231, 189, 100, 0.12)";
+    const darkLegendColor = "#F5F4F7";
 
     function renderAdminCharts(chartData) {
         if (typeof Chart === "undefined" || !chartData) {
@@ -95,9 +98,11 @@ document.addEventListener("DOMContentLoaded", () => {
         }
 
         const trendCanvas = document.getElementById("dashTrendChart");
+        const monthlyCanvas = document.getElementById("dashMonthlyTrendChart");
         const categoryCanvas = document.getElementById("dashCategoryChart");
         const statusCanvas = document.getElementById("dashStatusChart");
         const cleanlinessCanvas = document.getElementById("dashCleanlinessChart");
+        const workerCanvas = document.getElementById("dashWorkerChart");
 
         Object.values(chartInstances).forEach((instance) => {
             if (instance) {
@@ -114,10 +119,12 @@ document.addEventListener("DOMContentLoaded", () => {
                         {
                             label: "Complaints",
                             data: chartData.trend.counts,
-                            borderColor: "#1e3a8a",
-                            backgroundColor: "rgba(30, 58, 138, 0.12)",
+                            borderColor: "#E7BD64",
+                            backgroundColor: "rgba(231, 189, 100, 0.18)",
+                            pointBackgroundColor: "#F7E6C4",
+                            pointBorderColor: "#0E0904",
                             fill: true,
-                            tension: 0.3,
+                            tension: 0.35,
                             pointRadius: 4,
                         },
                     ],
@@ -125,7 +132,39 @@ document.addEventListener("DOMContentLoaded", () => {
                 options: {
                     responsive: true,
                     plugins: { legend: { display: false } },
-                    scales: { y: { beginAtZero: true, ticks: { precision: 0 } } },
+                    scales: {
+                        x: { ticks: { color: darkTickColor }, grid: { color: darkGridColor } },
+                        y: { beginAtZero: true, ticks: { precision: 0, color: darkTickColor }, grid: { color: darkGridColor } },
+                    },
+                },
+            });
+        }
+
+        if (monthlyCanvas && chartData.monthly_trend) {
+            chartInstances.monthlyTrend = new Chart(monthlyCanvas, {
+                type: "line",
+                data: {
+                    labels: chartData.monthly_trend.labels,
+                    datasets: [
+                        {
+                            label: "Monthly Complaints",
+                            data: chartData.monthly_trend.counts,
+                            borderColor: "#F7E6C4",
+                            backgroundColor: "rgba(165, 110, 54, 0.22)",
+                            pointBackgroundColor: "#E7BD64",
+                            fill: true,
+                            tension: 0.35,
+                            pointRadius: 4,
+                        },
+                    ],
+                },
+                options: {
+                    responsive: true,
+                    plugins: { legend: { display: false } },
+                    scales: {
+                        x: { ticks: { color: darkTickColor }, grid: { color: darkGridColor } },
+                        y: { beginAtZero: true, ticks: { precision: 0, color: darkTickColor }, grid: { color: darkGridColor } },
+                    },
                 },
             });
         }
@@ -139,15 +178,20 @@ document.addEventListener("DOMContentLoaded", () => {
                         {
                             label: "Complaints",
                             data: chartData.categories.counts,
-                            backgroundColor: "#2563eb",
-                            borderRadius: 6,
+                            backgroundColor: "rgba(231, 189, 100, 0.86)",
+                            borderColor: "#F7E6C4",
+                            borderWidth: 1,
+                            borderRadius: 8,
                         },
                     ],
                 },
                 options: {
                     responsive: true,
                     plugins: { legend: { display: false } },
-                    scales: { y: { beginAtZero: true, ticks: { precision: 0 } } },
+                    scales: {
+                        x: { ticks: { color: darkTickColor }, grid: { display: false } },
+                        y: { beginAtZero: true, ticks: { precision: 0, color: darkTickColor }, grid: { color: darkGridColor } },
+                    },
                 },
             });
         }
@@ -161,18 +205,29 @@ document.addEventListener("DOMContentLoaded", () => {
                         {
                             data: chartData.statuses.counts,
                             backgroundColor: [
-                                "#f59e0b",
-                                "#0284c7",
-                                "#6366f1",
-                                "#2563eb",
-                                "#16a34a",
-                                "#14532d",
-                                "#dc2626",
+                                "#E7BD64",
+                                "#38BDF8",
+                                "#A56E36",
+                                "#F7E6C4",
+                                "#10B981",
+                                "#94A3B8",
+                                "#FB7185",
                             ],
+                            borderColor: "#151210",
+                            borderWidth: 2,
                         },
                     ],
                 },
-                options: { responsive: true },
+                options: {
+                    responsive: true,
+                    cutout: "62%",
+                    plugins: {
+                        legend: {
+                            position: "bottom",
+                            labels: { color: darkLegendColor, boxWidth: 12, padding: 14 },
+                        },
+                    },
+                },
             });
         }
 
@@ -185,15 +240,56 @@ document.addEventListener("DOMContentLoaded", () => {
                         {
                             label: "Cleanliness Index",
                             data: chartData.parks.cleanliness || chartData.parks.counts,
-                            backgroundColor: "#16a34a",
-                            borderRadius: 6,
+                            backgroundColor: "rgba(247, 230, 196, 0.84)",
+                            borderColor: "#E7BD64",
+                            borderWidth: 1,
+                            borderRadius: 8,
                         },
                     ],
                 },
                 options: {
                     responsive: true,
                     plugins: { legend: { display: false } },
-                    scales: { y: { beginAtZero: true, max: 100 } },
+                    scales: {
+                        x: { ticks: { color: darkTickColor }, grid: { display: false } },
+                        y: { beginAtZero: true, max: 100, ticks: { color: darkTickColor }, grid: { color: darkGridColor } },
+                    },
+                },
+            });
+        }
+
+        if (workerCanvas && chartData.workers) {
+            chartInstances.workers = new Chart(workerCanvas, {
+                type: "bar",
+                data: {
+                    labels: chartData.workers.labels,
+                    datasets: [
+                        {
+                            label: "Completed Tasks",
+                            data: chartData.workers.completed_counts,
+                            backgroundColor: "rgba(231, 189, 100, 0.90)",
+                            borderRadius: 6,
+                        },
+                        {
+                            label: "Active Tasks",
+                            data: chartData.workers.active_counts,
+                            backgroundColor: "rgba(165, 110, 54, 0.86)",
+                            borderRadius: 6,
+                        },
+                    ],
+                },
+                options: {
+                    responsive: true,
+                    plugins: {
+                        legend: {
+                            position: "bottom",
+                            labels: { color: darkLegendColor, boxWidth: 12, padding: 12 },
+                        },
+                    },
+                    scales: {
+                        x: { ticks: { color: darkTickColor }, grid: { display: false } },
+                        y: { beginAtZero: true, ticks: { precision: 0, color: darkTickColor }, grid: { color: darkGridColor } },
+                    },
                 },
             });
         }

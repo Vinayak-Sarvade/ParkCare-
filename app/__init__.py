@@ -209,7 +209,7 @@ def create_app(config_class: type[Config] = Config) -> Flask:
     @flask_app.cli.command("db-stats")
     def db_stats_command() -> None:
         """Print live row counts for every core ParkCare table."""
-        from app.models import Assignment, Complaint, Notification, Park, StatusHistory, User
+        from app.models import Assignment, Complaint, Notification, Park, StatusHistory, UploadedMedia, User
 
         counts = {
             "users": User.query.count(),
@@ -218,6 +218,7 @@ def create_app(config_class: type[Config] = Config) -> Flask:
             "assignments": Assignment.query.count(),
             "status_history": StatusHistory.query.count(),
             "notifications": Notification.query.count(),
+            "uploaded_media": UploadedMedia.query.count(),
         }
         click.echo(json.dumps(counts, indent=2))
 
@@ -229,7 +230,7 @@ def create_app(config_class: type[Config] = Config) -> Flask:
     )
     def db_backup_command(output_dir: str) -> None:
         """Create an atomic SQLite hot backup (if using SQLite) and portable JSON snapshot."""
-        from app.models import Assignment, Complaint, Notification, Park, StatusHistory, User
+        from app.models import Assignment, Complaint, Notification, Park, StatusHistory, UploadedMedia, User
 
         out_dir = Path(output_dir)
         out_dir.mkdir(parents=True, exist_ok=True)
@@ -269,6 +270,7 @@ def create_app(config_class: type[Config] = Config) -> Flask:
             "assignments_count": Assignment.query.count(),
             "status_history_count": StatusHistory.query.count(),
             "notifications_count": Notification.query.count(),
+            "uploaded_media_count": UploadedMedia.query.count(),
         }
         json_target = out_dir / f"parkcare_snapshot_{stamp}.json"
         json_target.write_text(json.dumps(snapshot, indent=2), encoding="utf-8")

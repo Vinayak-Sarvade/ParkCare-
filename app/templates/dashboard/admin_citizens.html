@@ -1,0 +1,126 @@
+{% extends "dashboard/admin_layout.html" %}
+
+{% block title %}Registered Citizens | ParkCare Admin{% endblock %}
+{% block admin_page_title %}Citizen Directory{% endblock %}
+{% block admin_page_subtitle %}Registered community reporters and complaint submission activity{% endblock %}
+
+{% block admin_content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4 pc-stagger pc-stagger-1">
+    <div>
+        <h2 class="h4 fw-bold mb-1">Registered Citizens</h2>
+        <p class="text-muted small mb-0">
+            Active community members verified from SQLite ({{ total_citizens }} total accounts).
+        </p>
+    </div>
+    <form class="d-flex gap-2" method="get" action="{{ url_for('admin.citizens') }}">
+        <input
+            type="search"
+            name="q"
+            class="form-control form-control-sm"
+            placeholder="Search name or email..."
+            value="{{ search_q }}"
+        >
+        <button type="submit" class="btn btn-sm btn-pc-emerald px-3">
+            <i class="fa-solid fa-magnifying-glass me-1"></i>Search
+        </button>
+    </form>
+</div>
+
+<div class="row g-3 mb-4 pc-stagger pc-stagger-2">
+    <div class="col-12 col-sm-6 col-xl-4">
+        <div class="pc-glass-card p-3 h-100 d-flex align-items-center justify-content-between">
+            <div>
+                <div class="pc-kpi-label mb-1">Total Citizens</div>
+                <div class="pc-kpi-value" data-counter="{{ total_citizens }}">{{ total_citizens }}</div>
+            </div>
+            <div class="pc-kpi-icon-3d">
+                <i class="fa-solid fa-users"></i>
+            </div>
+        </div>
+    </div>
+    <div class="col-12 col-sm-6 col-xl-4">
+        <div class="pc-glass-card p-3 h-100 d-flex align-items-center justify-content-between">
+            <div>
+                <div class="pc-kpi-label mb-1">Showing Accounts</div>
+                <div class="pc-kpi-value" data-counter="{{ citizen_rows|length }}">{{ citizen_rows|length }}</div>
+            </div>
+            <div class="pc-kpi-icon-3d pc-kpi-icon-3d--mint">
+                <i class="fa-solid fa-user-check"></i>
+            </div>
+        </div>
+    </div>
+    <div class="col-12 col-xl-4">
+        <div class="pc-glass-card p-3 h-100 d-flex align-items-center justify-content-between">
+            <div>
+                <div class="pc-kpi-label mb-1">Submitted Reports</div>
+                {% set sum_reports = namespace(val=0) %}
+                {% for row in citizen_rows %}
+                    {% set sum_reports.val = sum_reports.val + row.total %}
+                {% endfor %}
+                <div class="pc-kpi-value" data-counter="{{ sum_reports.val }}">{{ sum_reports.val }}</div>
+            </div>
+            <div class="pc-kpi-icon-3d pc-kpi-icon-3d--sky">
+                <i class="fa-solid fa-file-circle-check"></i>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="pc-glass-card p-3 p-md-4 pc-stagger pc-stagger-3">
+    {% if citizen_rows %}
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead>
+                <tr>
+                    <th>Citizen</th>
+                    <th>Email</th>
+                    <th>Joined</th>
+                    <th>Total Reports</th>
+                    <th>Pending</th>
+                    <th>Resolved</th>
+                    <th class="text-end">Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for row in citizen_rows %}
+                <tr>
+                    <td>
+                        <div class="d-flex align-items-center gap-2">
+                            <span class="pc-user-avatar" style="width: 32px; height: 32px; font-size: 0.78rem;">
+                                {{ row.user.full_name[0]|upper if row.user.full_name else 'C' }}
+                            </span>
+                            <span class="fw-semibold">{{ row.user.full_name }}</span>
+                        </div>
+                    </td>
+                    <td class="small text-muted">{{ row.user.email }}</td>
+                    <td class="small text-muted">
+                        {{ row.user.created_at.strftime("%b %d, %Y") if row.user.created_at else "—" }}
+                    </td>
+                    <td><span class="badge bg-secondary-subtle text-light">{{ row.total }}</span></td>
+                    <td><span class="badge bg-warning text-dark">{{ row.pending }}</span></td>
+                    <td><span class="badge bg-success">{{ row.resolved }}</span></td>
+                    <td class="text-end">
+                        <a
+                            href="{{ url_for('admin.complaints', q=row.user.full_name) }}"
+                            class="btn btn-sm btn-pc-glass"
+                        >
+                            <i class="fa-solid fa-eye me-1"></i>View Reports
+                        </a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <div class="text-center py-5">
+        <i class="fa-solid fa-users-slash fs-1 text-success mb-2 d-block"></i>
+        <h3 class="h5 fw-bold">No Citizens Found</h3>
+        <p class="text-muted small mb-3">No registered citizen accounts matched your current filter.</p>
+        {% if search_q %}
+        <a href="{{ url_for('admin.citizens') }}" class="btn btn-sm btn-pc-emerald">Clear Search</a>
+        {% endif %}
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

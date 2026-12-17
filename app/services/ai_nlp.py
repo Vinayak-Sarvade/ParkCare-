@@ -154,13 +154,24 @@ SHORTHAND_EXPANSIONS: tuple[tuple[str, str], ...] = (
 
 def _get_text_ai_provider() -> tuple[str | None, str | None]:
     """Return ``(provider, api_key)`` if Gemini or OpenAI API key is configured."""
-    gemini_key = current_app.config.get("GEMINI_API_KEY") or os.environ.get("GEMINI_API_KEY")
-    if gemini_key:
-        return "gemini", gemini_key.strip()
+    from app.services.parkcare_ai_service import _clean_credential, _read_dotenv_settings
 
-    openai_key = current_app.config.get("OPENAI_API_KEY") or os.environ.get("OPENAI_API_KEY")
+    dotenv_vals = _read_dotenv_settings()
+    gemini_key = (
+        _clean_credential(dotenv_vals.get("GEMINI_API_KEY"))
+        or _clean_credential(os.environ.get("GEMINI_API_KEY"))
+        or _clean_credential(current_app.config.get("GEMINI_API_KEY"))
+    )
+    if gemini_key:
+        return "gemini", gemini_key
+
+    openai_key = (
+        _clean_credential(dotenv_vals.get("OPENAI_API_KEY"))
+        or _clean_credential(os.environ.get("OPENAI_API_KEY"))
+        or _clean_credential(current_app.config.get("OPENAI_API_KEY"))
+    )
     if openai_key:
-        return "openai", openai_key.strip()
+        return "openai", openai_key
 
     return None, None
 
@@ -182,7 +193,11 @@ def _call_llm_json(provider: str, api_key: str, prompt: str) -> dict | None:
     """Call configured Gemini or OpenAI text API and parse JSON safely."""
     try:
         if provider == "gemini":
-            model = os.environ.get("GEMINI_TEXT_MODEL", "gemini-2.0-flash")
+            model = (
+                os.environ.get("GEMINI_TEXT_MODEL")
+                or current_app.config.get("GEMINI_TEXT_MODEL")
+                or "gemini-3.1-flash-lite"
+            ).strip() or "gemini-3.1-flash-lite"
             url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent?key={api_key}"
             payload = {"contents": [{"parts": [{"text": prompt}]}]}
             req = urllib.request.Request(

@@ -5,11 +5,9 @@ from flask import (
     current_app,
     flash,
     g,
-    make_response,
     redirect,
     render_template,
     request,
-    send_from_directory,
     url_for,
 )
 from sqlalchemy import or_
@@ -29,6 +27,7 @@ from app.services.complaint_workflow import (
 from app.services.upload_service import (
     ImageValidationError,
     save_validated_image,
+    serve_uploaded_image_response,
     validate_uploaded_image,
 )
 from app.utils.auth import login_required, role_required
@@ -391,11 +390,7 @@ def uploaded_image(filename: str):
     if matching_assignment is None:
         return render_template("errors/403.html", required_roles=("worker",)), 403
 
-    response = make_response(
-        send_from_directory(current_app.config["UPLOAD_FOLDER"], safe_name, as_attachment=False)
-    )
-    response.headers["X-Content-Type-Options"] = "nosniff"
-    return response
+    return serve_uploaded_image_response(safe_name, current_app.config["UPLOAD_FOLDER"])
 
 
 @worker_bp.route("/notifications")

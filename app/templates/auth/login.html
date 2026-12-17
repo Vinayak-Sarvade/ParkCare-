@@ -1,90 +1,102 @@
-{% extends "base.html" %}
+{% extends "public_layout.html" %}
 
 {% block title %}Login | ParkCare{% endblock %}
 
 {% block content %}
-<section class="py-5">
+{% set hint_role = request.args.get('role', '').strip().lower() %}
+<section class="lm-auth-wrap">
     <div class="container">
         <div class="row justify-content-center">
-            <div class="col-12 col-md-8 col-lg-5">
-                <div class="auth-card shadow-sm overflow-hidden">
-                    <div class="auth-card-header p-4 text-white">
-                        <div class="d-flex align-items-center gap-2 mb-1">
-                            <i class="bi bi-box-arrow-in-right fs-4"></i>
-                            <h1 class="h4 fw-bold mb-0">Sign In to ParkCare</h1>
+            <div class="col-12 col-md-8 col-lg-5 lm-reveal">
+                <div class="lm-auth-card p-4 p-md-5">
+                    <div class="text-center mb-4">
+                        <div class="d-inline-flex align-items-center justify-content-center lm-icon-box mb-3">
+                            <i class="bi bi-tree-fill"></i>
                         </div>
-                        <p class="small mb-0 text-white-50">
+                        <h1 class="h3 fw-light text-white mb-1">Sign In to <strong class="fw-semibold">ParkCare</strong></h1>
+                        <p class="small text-secondary mb-0">
                             Access your Citizen, Municipal Admin, or Maintenance Worker dashboard.
                         </p>
-                    </div>
-
-                    <div class="p-4 bg-white">
-                        {% if has_users is defined and not has_users %}
-                        <div class="alert alert-info small mb-3" role="alert">
-                            <strong>No accounts registered yet.</strong> Please
-                            <a href="{{ url_for('auth.register') }}" class="alert-link">create an account first</a>
-                            before signing in.
+                        {% if hint_role in ('admin', 'worker', 'citizen') %}
+                        <div class="mt-3">
+                            <span class="badge rounded-pill border border-secondary text-light px-3 py-1" style="background: rgba(255,255,255,0.06);">
+                                Selected Portal: {{ hint_role|capitalize }}
+                            </span>
                         </div>
                         {% endif %}
+                    </div>
 
-                        <form method="post" action="{{ url_for('auth.login') }}" novalidate>
-                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-                            <div class="mb-3">
-                                <label for="email" class="form-label fw-semibold text-forest">Email Address</label>
-                                <div class="input-group">
-                                    <span class="input-group-text bg-light"><i class="bi bi-envelope text-forest"></i></span>
-                                    <input
-                                        type="email"
-                                        class="form-control"
-                                        id="email"
-                                        name="email"
-                                        value="{{ email_value }}"
-                                        placeholder="you@example.com"
-                                        required
-                                        autocomplete="email"
-                                    >
-                                </div>
+                    {% if has_users is defined and not has_users %}
+                    <div class="alert alert-info small mb-3" role="alert">
+                        <strong>No accounts registered yet.</strong> Please
+                        <a href="{{ url_for('auth.register') }}" class="alert-link text-white">create an account first</a>
+                        before signing in.
+                    </div>
+                    {% endif %}
+
+                    <form method="post" action="{{ url_for('auth.login') }}" novalidate>
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+                        <div class="mb-3">
+                            <label for="email" class="form-label small fw-semibold text-light">Email Address</label>
+                            <div class="input-group lm-input-group">
+                                <span class="input-group-text lm-input-group-text"><i class="bi bi-envelope"></i></span>
+                                <input
+                                    type="email"
+                                    class="form-control lm-form-control"
+                                    id="email"
+                                    name="email"
+                                    value="{{ email_value }}"
+                                    placeholder="you@example.com"
+                                    required
+                                    autocomplete="email"
+                                >
                             </div>
+                        </div>
 
-                            <div class="mb-4">
-                                <label for="password" class="form-label fw-semibold text-forest">Password</label>
-                                <div class="input-group">
-                                    <span class="input-group-text bg-light"><i class="bi bi-lock text-forest"></i></span>
-                                    <input
-                                        type="password"
-                                        class="form-control"
-                                        id="password"
-                                        name="password"
-                                        placeholder="Enter your password"
-                                        required
-                                        autocomplete="current-password"
-                                    >
-                                    <button
-                                        class="btn btn-outline-secondary toggle-password"
-                                        type="button"
-                                        data-target="password"
-                                        aria-label="Show or hide password"
-                                    >
-                                        <i class="bi bi-eye"></i>
-                                    </button>
-                                </div>
-                            </div>
-
-                            <div class="d-grid mb-3">
-                                <button type="submit" class="btn btn-forest py-2">
-                                    <i class="bi bi-shield-check me-1"></i>
-                                    Sign In
+                        <div class="mb-4">
+                            <label for="password" class="form-label small fw-semibold text-light">Password</label>
+                            <div class="input-group lm-input-group-password">
+                                <span class="input-group-text lm-input-group-text"><i class="bi bi-lock"></i></span>
+                                <input
+                                    type="password"
+                                    class="form-control lm-form-control"
+                                    id="password"
+                                    name="password"
+                                    placeholder="Enter your password"
+                                    required
+                                    autocomplete="current-password"
+                                >
+                                <button
+                                    class="btn lm-toggle-btn toggle-password"
+                                    type="button"
+                                    data-target="password"
+                                    aria-label="Show or hide password"
+                                >
+                                    <i class="bi bi-eye"></i>
                                 </button>
                             </div>
-                        </form>
+                        </div>
 
-                        <hr class="my-3">
-                        <p class="text-center small text-forest-muted mb-0">
-                            New to ParkCare?
-                            <a href="{{ url_for('auth.register') }}" class="text-forest fw-semibold text-decoration-none">
-                                Create an account
-                            </a>
-                        </p>
+                        <div class="d-grid mb-3">
+                            <button type="submit" class="btn btn-lm-primary justify-content-center py-2">
+                                <i class="bi bi-shield-check"></i>
+                                <span>Sign In</span>
+                            </button>
+                        </div>
+                    </form>
+
+                    <div class="lm-divider my-4"></div>
+
+                    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
+                        <a href="{{ url_for('main.index') }}" class="btn btn-lm-glass btn-sm px-3 py-2">
+                            <i class="bi bi-arrow-left"></i>
+                            <span>Back to Home</span>
+                        </a>
+                        <a href="{{ url_for('auth.register') }}" class="btn btn-lm-glass btn-sm px-3 py-2">
+                            <span>Register</span>
+                            <i class="bi bi-arrow-right"></i>
+                        </a>
                     </div>
                 </div>
             </div>

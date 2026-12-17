@@ -15,8 +15,8 @@ ParkCare is a full-stack public park maintenance management system connecting ci
 
 - **Frontend:** HTML5, CSS3, JavaScript, Bootstrap 5, Font Awesome 6, Bootstrap Icons, Leaflet + OpenStreetMap, Chart.js
 - **Backend:** Python Flask, Gunicorn, Werkzeug ProxyFix & Password Hashing
-- **Database & ORM:** SQLite (persistent mounted disk in production) + Flask-SQLAlchemy
-- **AI Integration:** Google Gemini API (`google-genai`), `python-dotenv`
+- **Database & Storage:** Neon PostgreSQL (`psycopg` + `BYTEA` compressed image persistence in production) & SQLite (local dev) via Flask-SQLAlchemy, Pillow image optimization
+- **AI Integration:** Google Gemini API (`google-genai`, `gemini-3.1-flash-lite` across chat, text classification, and vision), `python-dotenv`
 
 ## Project Structure
 
@@ -101,13 +101,12 @@ Parkcare/
 
    Open `http://127.0.0.1:5000/` (Portals: `/citizen/dashboard`, `/admin/dashboard`, `/admin/analytics`, `/worker/dashboard`, `/parkcare-ai`).
 
-## Deploying to Render (Persistent Disk + SQLite)
+## Deploying for Free on Render + Neon PostgreSQL (₹0)
 
-Render deployment is preconfigured via [render.yaml](render.yaml), [Procfile](Procfile), [wsgi.py](wsgi.py), and [.python-version](.python-version) using a persistent disk at `/var/data` for `parkcare.db` and uploaded images:
+ParkCare is configured for **₹0** cloud deployment via [render.yaml](render.yaml), [Procfile](Procfile), [wsgi.py](wsgi.py), and [.python-version](.python-version):
 
-- **Build Command:** `pip install -r requirements.txt`
-- **Start Command:** `gunicorn --bind 0.0.0.0:$PORT --workers 2 --threads 4 --timeout 60 wsgi:app`
+- **Web Service:** Render Free (`plan: free`) running `gunicorn --bind 0.0.0.0:$PORT --workers 1 --threads 4 --preload --timeout 60 wsgi:app`
+- **Database & Photo Persistence:** Free Neon PostgreSQL (`DATABASE_URL`), storing compressed complaint/completion photos in `uploaded_media` (`BYTEA`) so zero data is lost on Render free-tier restarts
 - **Health Check Path:** `/health`
-- **Persistent Disk:** Mount Path `/var/data` (`DATABASE_URL=sqlite:////var/data/parkcare.db`, `UPLOAD_FOLDER=/var/data/uploads`)
 
-See [DEPLOYMENT.md](DEPLOYMENT.md) for full step-by-step deployment, database backup/restore, and troubleshooting instructions.
+See [DEPLOYMENT.md](DEPLOYMENT.md) for step-by-step Neon + Render setup, backup, and troubleshooting instructions.

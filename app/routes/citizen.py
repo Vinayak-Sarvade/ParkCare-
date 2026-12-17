@@ -9,11 +9,9 @@ from flask import (
     flash,
     g,
     jsonify,
-    make_response,
     redirect,
     render_template,
     request,
-    send_from_directory,
     url_for,
 )
 from sqlalchemy import func
@@ -36,6 +34,7 @@ from app.services.priority_helper import suggest_priority
 from app.services.upload_service import (
     ImageValidationError,
     save_validated_image,
+    serve_uploaded_image_response,
     validate_uploaded_image,
 )
 from app.utils.auth import login_required, role_required
@@ -500,11 +499,7 @@ def uploaded_image(filename: str):
     if owner_record is None:
         return render_template("errors/403.html", required_roles=("citizen",)), 403
 
-    response = make_response(
-        send_from_directory(current_app.config["UPLOAD_FOLDER"], safe_name, as_attachment=False)
-    )
-    response.headers["X-Content-Type-Options"] = "nosniff"
-    return response
+    return serve_uploaded_image_response(safe_name, current_app.config["UPLOAD_FOLDER"])
 
 
 @citizen_bp.route("/api/suggest-category", methods=["POST"])

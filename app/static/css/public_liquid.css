@@ -1,0 +1,443 @@
+/* ==========================================================================
+   ParkCare Public Website - Luxury Black & Silver Obsidian Theme
+   Optimized for smooth 60 FPS scrolling (zero heavy blur over WebGL canvas)
+   ========================================================================== */
+
+:root {
+    --lm-black: #000000;
+    --lm-obsidian: #070A10;
+    --lm-midnight: #0E1729;
+    --lm-surface: rgba(11, 16, 26, 0.92);
+    --lm-surface-deep: rgba(6, 9, 16, 0.96);
+    --lm-border: rgba(255, 255, 255, 0.12);
+    --lm-border-bright: rgba(226, 232, 240, 0.30);
+    --lm-text: #F8FAFC;
+    --lm-muted: #94A3B8;
+    --lm-silver: #CBD5E1;
+}
+
+body.parkcare-public-body {
+    background-color: var(--lm-black);
+    color: var(--lm-text);
+    font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    overflow-x: hidden;
+    min-height: 100vh;
+}
+
+/* --------------------------------------------------------------------------
+   Hero-Scoped 3D Liquid-Metal Canvas & Static CSS Fallback
+   -------------------------------------------------------------------------- */
+.lm-hero-shell {
+    position: relative;
+    overflow: hidden;
+    background: radial-gradient(ellipse 85% 65% at 50% 18%, #0E1729 0%, #05080F 58%, #000000 100%);
+}
+
+.lm-bg-stage {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    overflow: hidden;
+}
+
+.lm-bg-stage.lm-static-fallback {
+    background:
+        radial-gradient(ellipse 75% 45% at 25% 32%, rgba(148, 163, 184, 0.14) 0%, transparent 65%),
+        radial-gradient(ellipse 65% 42% at 78% 45%, rgba(30, 58, 138, 0.22) 0%, transparent 65%),
+        linear-gradient(180deg, #070B14 0%, #0E1729 45%, #000000 100%);
+}
+
+.lm-bg-stage.lm-static-fallback #parkcareLiquidCanvas,
+.lm-bg-stage.lm-css-wave-fallback #parkcareLiquidCanvas {
+    display: none;
+}
+
+.lm-wave-fallback-layers {
+    display: none;
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    pointer-events: none;
+}
+
+.lm-bg-stage.lm-css-wave-fallback .lm-wave-fallback-layers {
+    display: block;
+}
+
+.lm-wave-ribbon {
+    position: absolute;
+    left: -25%;
+    width: 150%;
+    height: 290px;
+    will-change: transform;
+}
+
+.lm-wave-ribbon--1 {
+    top: 12%;
+    animation: lmRibbonGlideA 14s ease-in-out infinite alternate;
+}
+
+.lm-wave-ribbon--2 {
+    top: 32%;
+    opacity: 0.85;
+    animation: lmRibbonGlideB 18s ease-in-out infinite alternate;
+}
+
+@keyframes lmRibbonGlideA {
+    0% { transform: translate3d(-4%, 0px, 0); }
+    100% { transform: translate3d(4%, -18px, 0); }
+}
+
+@keyframes lmRibbonGlideB {
+    0% { transform: translate3d(4%, -10px, 0); }
+    100% { transform: translate3d(-4%, 14px, 0); }
+}
+
+#parkcareLiquidCanvas {
+    width: 100%;
+    height: 100%;
+    display: block;
+}
+
+.lm-bg-fade-overlay {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, rgba(0, 0, 0, 0.14) 0%, rgba(0, 0, 0, 0.05) 45%, rgba(0, 0, 0, 0.78) 84%, #000000 100%);
+    pointer-events: none;
+}
+
+.lm-hero-shell > .container {
+    position: relative;
+    z-index: 1;
+}
+
+/* --------------------------------------------------------------------------
+   Crisp Dark Glass Navigation Bar (No Heavy Compositor Blur Drag)
+   -------------------------------------------------------------------------- */
+.navbar-parkcare-liquid {
+    background: rgba(3, 5, 10, 0.94) !important;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.11);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.55);
+}
+
+.lm-brand-pill {
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(145deg, rgba(255, 255, 255, 0.16) 0%, rgba(14, 23, 41, 0.92) 100%);
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    color: #F8FAFC;
+}
+
+.navbar-parkcare-liquid .nav-link-liquid {
+    position: relative;
+    color: rgba(226, 232, 240, 0.80) !important;
+    font-weight: 500;
+    font-size: 0.93rem;
+    padding: 0.5rem 0.85rem !important;
+    transition: color 0.18s ease;
+}
+
+.navbar-parkcare-liquid .nav-link-liquid::after {
+    content: "";
+    position: absolute;
+    left: 0.85rem;
+    right: 0.85rem;
+    bottom: 0.25rem;
+    height: 1.5px;
+    background: linear-gradient(90deg, #FFFFFF, #94A3B8);
+    transform: scaleX(0);
+    transform-origin: left center;
+    transition: transform 0.2s ease;
+}
+
+.navbar-parkcare-liquid .nav-link-liquid:hover,
+.navbar-parkcare-liquid .nav-link-liquid.active {
+    color: #FFFFFF !important;
+}
+
+.navbar-parkcare-liquid .nav-link-liquid:hover::after,
+.navbar-parkcare-liquid .nav-link-liquid.active::after {
+    transform: scaleX(1);
+}
+
+.btn-lm-register {
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    color: #FFFFFF !important;
+    border-radius: 999px;
+    padding: 0.44rem 1.15rem !important;
+    font-weight: 600;
+    font-size: 0.9rem;
+    transition: background-color 0.18s ease, color 0.18s ease;
+}
+
+.btn-lm-register:hover,
+.btn-lm-register.active {
+    background: #FFFFFF;
+    color: #05080F !important;
+}
+
+/* --------------------------------------------------------------------------
+   Typography & Hero
+   -------------------------------------------------------------------------- */
+.lm-hero {
+    min-height: 620px;
+    padding: 5.25rem 0 4.5rem;
+    display: flex;
+    align-items: center;
+}
+
+.lm-eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.38rem 0.95rem;
+    border-radius: 999px;
+    background: rgba(14, 23, 41, 0.82);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    color: #CBD5E1;
+    font-size: 0.76rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+
+.lm-hero-title {
+    font-family: "Inter", sans-serif;
+    font-weight: 300;
+    font-size: clamp(2.25rem, 4.8vw, 4.1rem);
+    line-height: 1.09;
+    letter-spacing: -0.03em;
+    color: #FFFFFF;
+}
+
+.lm-hero-title strong {
+    font-weight: 600;
+    background: linear-gradient(125deg, #FFFFFF 0%, #CBD5E1 55%, #94A3B8 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+}
+
+.lm-lead {
+    color: #94A3B8;
+    font-size: clamp(1rem, 1.4vw, 1.14rem);
+    line-height: 1.68;
+    max-width: 620px;
+}
+
+.lm-section-title {
+    font-family: "Inter", sans-serif;
+    font-weight: 300;
+    font-size: clamp(1.7rem, 3vw, 2.45rem);
+    letter-spacing: -0.025em;
+    color: #FFFFFF;
+}
+
+.lm-section-subtitle {
+    color: #94A3B8;
+    max-width: 620px;
+}
+
+/* --------------------------------------------------------------------------
+   Buttons
+   -------------------------------------------------------------------------- */
+.btn-lm-primary {
+    background: linear-gradient(135deg, #FFFFFF 0%, #E2E8F0 100%);
+    color: #05070C !important;
+    border: 1px solid #FFFFFF;
+    border-radius: 999px;
+    padding: 0.74rem 1.65rem;
+    font-weight: 600;
+    font-size: 0.95rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55rem;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.btn-lm-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 24px rgba(255, 255, 255, 0.22);
+    color: #000000 !important;
+}
+
+.btn-lm-primary .bi-arrow-right,
+.btn-lm-glass .bi-arrow-right {
+    transition: transform 0.18s ease;
+}
+
+.btn-lm-primary:hover .bi-arrow-right,
+.btn-lm-glass:hover .bi-arrow-right {
+    transform: translateX(3px);
+}
+
+.btn-lm-glass {
+    background: rgba(14, 23, 41, 0.85);
+    color: #F8FAFC !important;
+    border: 1px solid rgba(255, 255, 255, 0.20);
+    border-radius: 999px;
+    padding: 0.74rem 1.65rem;
+    font-weight: 500;
+    font-size: 0.95rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55rem;
+    transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+}
+
+.btn-lm-glass:hover {
+    background: rgba(30, 41, 59, 0.92);
+    border-color: rgba(255, 255, 255, 0.42);
+    transform: translateY(-2px);
+    color: #FFFFFF !important;
+}
+
+/* --------------------------------------------------------------------------
+   Obsidian & Midnight-Blue Glass-Styled Cards (Scroll-Friendly)
+   -------------------------------------------------------------------------- */
+.lm-glass-card {
+    background: linear-gradient(160deg, var(--lm-surface) 0%, var(--lm-surface-deep) 100%);
+    border: 1px solid var(--lm-border);
+    border-radius: 22px;
+    box-shadow: 0 16px 36px rgba(0, 0, 0, 0.60), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    transition: transform 0.22s ease, border-color 0.22s ease;
+}
+
+.lm-glass-card:hover {
+    transform: translateY(-4px);
+    border-color: var(--lm-border-bright);
+}
+
+.lm-icon-box {
+    width: 48px;
+    height: 48px;
+    border-radius: 14px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.25rem;
+    color: #FFFFFF;
+    background: linear-gradient(145deg, rgba(255, 255, 255, 0.14) 0%, rgba(14, 23, 41, 0.95) 100%);
+    border: 1px solid rgba(255, 255, 255, 0.18);
+}
+
+.lm-divider {
+    height: 1px;
+    background: linear-gradient(90deg, transparent 0%, rgba(255, 255, 255, 0.16) 50%, transparent 100%);
+}
+
+/* --------------------------------------------------------------------------
+   Roles & Auth Cards
+   -------------------------------------------------------------------------- */
+.lm-auth-wrap {
+    min-height: calc(100vh - 150px);
+    display: flex;
+    align-items: center;
+    padding: 3.5rem 0;
+}
+
+.lm-auth-card {
+    background: linear-gradient(165deg, rgba(14, 23, 41, 0.90) 0%, rgba(6, 9, 15, 0.96) 100%);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    border-radius: 24px;
+    box-shadow: 0 24px 56px rgba(0, 0, 0, 0.78), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+}
+
+.lm-form-control,
+.lm-form-select {
+    background-color: rgba(4, 6, 12, 0.88) !important;
+    border: 1px solid rgba(255, 255, 255, 0.16) !important;
+    color: #F8FAFC !important;
+    border-radius: 12px !important;
+    padding: 0.70rem 0.95rem;
+}
+
+.lm-form-control::placeholder {
+    color: #64748B !important;
+}
+
+.lm-form-control:focus,
+.lm-form-select:focus {
+    background-color: #080C16 !important;
+    border-color: rgba(255, 255, 255, 0.50) !important;
+    box-shadow: 0 0 0 0.2rem rgba(255, 255, 255, 0.10) !important;
+    color: #FFFFFF !important;
+}
+
+.lm-input-group-text {
+    background-color: rgba(8, 12, 22, 0.94) !important;
+    border: 1px solid rgba(255, 255, 255, 0.16) !important;
+    color: #94A3B8 !important;
+    border-radius: 12px 0 0 12px !important;
+}
+
+.lm-input-group .lm-form-control {
+    border-radius: 0 12px 12px 0 !important;
+}
+
+.lm-input-group-password .lm-form-control {
+    border-radius: 0 !important;
+}
+
+.lm-toggle-btn {
+    background-color: rgba(8, 12, 22, 0.94) !important;
+    border: 1px solid rgba(255, 255, 255, 0.16) !important;
+    color: #CBD5E1 !important;
+    border-radius: 0 12px 12px 0 !important;
+}
+
+.lm-toggle-btn:hover {
+    background-color: rgba(255, 255, 255, 0.12) !important;
+    color: #FFFFFF !important;
+}
+
+.lm-form-select option {
+    background-color: #080B12;
+    color: #F8FAFC;
+}
+
+.footer-parkcare-liquid {
+    background: #000000;
+    border-top: 1px solid rgba(255, 255, 255, 0.10);
+    color: #94A3B8;
+}
+
+body.parkcare-public-body .alert {
+    background: rgba(14, 23, 41, 0.94);
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    color: #F8FAFC;
+    border-radius: 14px;
+}
+
+body.parkcare-public-body .alert-danger {
+    border-color: rgba(248, 113, 113, 0.45);
+    color: #FECACA;
+}
+
+body.parkcare-public-body .alert-success {
+    border-color: rgba(52, 211, 153, 0.45);
+    color: #A7F3D0;
+}
+
+body.parkcare-public-body .alert-info {
+    border-color: rgba(96, 165, 250, 0.45);
+    color: #BFDBFE;
+}
+
+body.parkcare-public-body .alert .btn-close {
+    filter: invert(1) grayscale(100%) brightness(200%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .lm-glass-card:hover,
+    .btn-lm-primary:hover,
+    .btn-lm-glass:hover {
+        transform: none !important;
+    }
+}

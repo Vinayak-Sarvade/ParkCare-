@@ -35,21 +35,28 @@ def index():
     )
 
 
+@main_bp.route("/roles")
+def roles():
+    """Render the dedicated ParkCare Roles showcase page."""
+    return render_template("roles.html")
+
+
 @main_bp.route("/health")
 def health():
     """Return a JSON health check confirming database, upload storage, and AI readiness."""
     db_connected, db_message = _check_database_connection()
     upload_folder = current_app.config.get("UPLOAD_FOLDER", "")
-    uploads_ready = bool(upload_folder and os.path.isdir(upload_folder) and os.access(upload_folder, os.W_OK))
+    local_writable = bool(upload_folder and os.path.isdir(upload_folder) and os.access(upload_folder, os.W_OK))
     ai_ready = is_parkcare_ai_configured()
 
-    status_code = 200 if (db_connected and uploads_ready) else 500
+    status_code = 200 if db_connected else 500
     return jsonify(
         {
             "application": "ParkCare",
             "status": "healthy" if status_code == 200 else "degraded",
             "database": db_message,
-            "uploads_ready": uploads_ready,
+            "media_storage": "database",
+            "uploads_ready": db_connected or local_writable,
             "ai_configured": ai_ready,
         }
     ), status_code

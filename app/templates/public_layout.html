@@ -1,0 +1,126 @@
+{% extends "base.html" %}
+
+{% block body_class %}parkcare-public-body{% endblock %}
+
+{% block layout_head %}
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/public_liquid.css') }}">
+{% endblock %}
+
+{% block background_canvas %}{% endblock %}
+
+{% block navbar %}
+<!-- Transparent Dark Obsidian Glass Navigation Bar -->
+<nav class="navbar navbar-expand-lg navbar-dark navbar-parkcare-liquid sticky-top py-2">
+    <div class="container">
+        <a class="navbar-brand d-flex align-items-center gap-2 text-white fw-semibold" href="{{ url_for('main.index') }}">
+            <span class="lm-brand-pill">
+                <i class="bi bi-tree-fill"></i>
+            </span>
+            <span>ParkCare</span>
+        </a>
+        <button
+            class="navbar-toggler border-white-10"
+            type="button"
+            data-bs-toggle="collapse"
+            data-bs-target="#parkcareNavbar"
+            aria-controls="parkcareNavbar"
+            aria-expanded="false"
+            aria-label="Toggle navigation"
+        >
+            <span class="navbar-toggler-icon"></span>
+        </button>
+
+        <div class="collapse navbar-collapse" id="parkcareNavbar">
+            <ul class="navbar-nav ms-auto mb-2 mb-lg-0 align-items-lg-center gap-lg-2">
+                <li class="nav-item">
+                    <a
+                        class="nav-link nav-link-liquid {% if request.endpoint == 'main.index' %}active{% endif %}"
+                        href="{{ url_for('main.index') }}"
+                    >Home</a>
+                </li>
+                <li class="nav-item">
+                    <a
+                        class="nav-link nav-link-liquid {% if request.endpoint == 'main.roles' %}active{% endif %}"
+                        href="{{ url_for('main.roles') }}"
+                    >Roles</a>
+                </li>
+                {% if current_user %}
+                <li class="nav-item">
+                    <a
+                        class="nav-link nav-link-liquid {% if request.blueprint in ('dashboard', 'citizen', 'admin', 'worker') %}active{% endif %}"
+                        href="{{ dashboard_url }}"
+                    >
+                        <i class="bi bi-speedometer2 me-1"></i>Dashboard
+                    </a>
+                </li>
+                <li class="nav-item d-flex align-items-center gap-2 ms-lg-2 my-2 my-lg-0">
+                    <span class="badge rounded-pill bg-dark border border-secondary text-uppercase text-light">{{ current_user.role }}</span>
+                    <span class="text-white-50 small">{{ current_user.full_name }}</span>
+                </li>
+                <li class="nav-item ms-lg-1">
+                    <form action="{{ url_for('auth.logout') }}" method="post" class="d-inline">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        <button type="submit" class="btn btn-lm-glass btn-sm py-1 px-3">
+                            <i class="bi bi-box-arrow-right"></i>Logout
+                        </button>
+                    </form>
+                </li>
+                {% else %}
+                <li class="nav-item">
+                    <a
+                        class="nav-link nav-link-liquid {% if request.endpoint == 'auth.login' %}active{% endif %}"
+                        href="{{ url_for('auth.login') }}"
+                    >Login</a>
+                </li>
+                <li class="nav-item ms-lg-2 mt-2 mt-lg-0">
+                    <a
+                        class="nav-link btn-lm-register {% if request.endpoint == 'auth.register' %}active{% endif %}"
+                        href="{{ url_for('auth.register') }}"
+                    >Register</a>
+                </li>
+                {% endif %}
+            </ul>
+        </div>
+    </div>
+</nav>
+{% endblock %}
+
+{% block footer %}
+<footer class="footer-parkcare-liquid py-5 mt-5">
+    <div class="container">
+        <div class="row gy-4 align-items-center">
+            <div class="col-12 col-md-5">
+                <a href="{{ url_for('main.index') }}" class="d-inline-flex align-items-center gap-2 text-decoration-none text-white fw-semibold mb-2">
+                    <span class="lm-brand-pill" style="width: 30px; height: 30px;">
+                        <i class="bi bi-tree-fill"></i>
+                    </span>
+                    <span>ParkCare</span>
+                </a>
+                <p class="small mb-0">
+                    Smart public park &amp; garden maintenance complaint tracker connecting citizens, administrators, and field workers.
+                </p>
+            </div>
+            <div class="col-12 col-md-7">
+                <div class="d-flex flex-wrap justify-content-md-end gap-3 small">
+                    <a href="{{ url_for('main.index') }}" class="text-decoration-none text-light opacity-75">Home</a>
+                    <a href="{{ url_for('main.roles') }}" class="text-decoration-none text-light opacity-75">Roles</a>
+                    {% if current_user %}
+                    <a href="{{ dashboard_url }}" class="text-decoration-none text-light opacity-75">Dashboard</a>
+                    {% else %}
+                    <a href="{{ url_for('auth.login') }}" class="text-decoration-none text-light opacity-75">Login</a>
+                    <a href="{{ url_for('auth.register') }}" class="text-decoration-none text-light opacity-75">Register</a>
+                    {% endif %}
+                </div>
+                <div class="text-md-end small mt-2 opacity-50">
+                    Built with Flask, SQLite, Flask-SQLAlchemy, OpenStreetMap &amp; Three.js
+                </div>
+            </div>
+        </div>
+    </div>
+</footer>
+{% endblock %}
+
+{% block layout_scripts %}{% endblock %}

@@ -1,0 +1,690 @@
+/* ==========================================================================
+   ParkCare Dashboards - Energy Fibres Dark & Gold Theme (Admin, Worker, Citizen)
+   Palette: #0E0904 (Warm Near-Black), #151210 (Deep Charcoal Panels),
+            #E7BD64 (Glowing Gold), #F7E6C4 (Bright Fibre Highlight),
+            #A56E36 (Deep Gold), #F5F4F7 (White), rgba(245,244,247,0.62) (Muted)
+   ========================================================================== */
+
+:root {
+    --pc-bg-dark: #0E0904;
+    --pc-panel: #151210;
+    --pc-panel-glass: rgba(21, 18, 16, 0.90);
+    --pc-panel-soft: rgba(26, 21, 18, 0.86);
+    --pc-gold: #E7BD64;
+    --pc-gold-bright: #F7E6C4;
+    --pc-gold-deep: #A56E36;
+    --pc-border-gold: rgba(231, 189, 100, 0.22);
+    --pc-border-gold-strong: rgba(231, 189, 100, 0.48);
+    --pc-white: #F5F4F7;
+    --pc-muted: rgba(245, 244, 247, 0.62);
+    --pc-radius: 20px;
+    --pc-radius-lg: 24px;
+    --pc-shadow-panel: 0 18px 40px -14px rgba(0, 0, 0, 0.78), inset 0 1px 0 rgba(247, 230, 196, 0.12);
+}
+
+html,
+body {
+    overflow-x: hidden;
+}
+
+body.parkcare-dashboard-body {
+    background-color: var(--pc-bg-dark);
+    background-image:
+        radial-gradient(ellipse 75% 40% at 20% 8%, rgba(165, 110, 54, 0.14) 0%, transparent 60%),
+        radial-gradient(ellipse 65% 35% at 85% 12%, rgba(231, 189, 100, 0.08) 0%, transparent 55%),
+        linear-gradient(180deg, #120C06 0%, #0E0904 42%, #090603 100%);
+    color: var(--pc-white);
+    font-family: "Inter", "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    min-height: 100vh;
+}
+
+/* --------------------------------------------------------------------------
+   Energy Fibres Canvas Backdrop (Lightweight, Smooth Scrolling)
+   -------------------------------------------------------------------------- */
+.pc-energy-backdrop {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: min(92vh, 920px);
+    pointer-events: none;
+    overflow: hidden;
+    z-index: 0;
+}
+
+.pc-energy-backdrop.pc-energy-static {
+    background:
+        radial-gradient(ellipse 80% 42% at 50% 24%, rgba(231, 189, 100, 0.14) 0%, transparent 65%),
+        linear-gradient(180deg, #16100A 0%, #0E0904 80%);
+}
+
+.pc-energy-backdrop.pc-energy-static #pcEnergyFibresCanvas {
+    display: none;
+}
+
+#pcEnergyFibresCanvas {
+    width: 100%;
+    height: 100%;
+    display: block;
+}
+
+.pc-energy-fade {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, rgba(14, 9, 4, 0.18) 0%, rgba(14, 9, 4, 0.06) 40%, rgba(14, 9, 4, 0.78) 82%, #0E0904 100%);
+    pointer-events: none;
+}
+
+/* --------------------------------------------------------------------------
+   Dashboard Shells, Topbar & Collapsible Sidebars
+   -------------------------------------------------------------------------- */
+.admin-gis-shell,
+.citizen-shell {
+    position: relative;
+    z-index: 1;
+    min-height: 100vh;
+    width: 100%;
+    overflow-x: hidden;
+    background: transparent !important;
+}
+
+.admin-gis-topbar,
+.citizen-topbar {
+    position: sticky;
+    top: 0;
+    z-index: 1030;
+    background: rgba(14, 9, 4, 0.92) !important;
+    border-bottom: 1px solid rgba(231, 189, 100, 0.18) !important;
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.55);
+    color: var(--pc-white);
+}
+
+.admin-gis-topbar .text-muted,
+.citizen-topbar .text-muted {
+    color: var(--pc-muted) !important;
+}
+
+.admin-gis-sidebar,
+.citizen-sidebar,
+.admin-gis-offcanvas,
+.citizen-offcanvas {
+    background: linear-gradient(180deg, rgba(21, 18, 16, 0.96) 0%, rgba(14, 9, 4, 0.98) 100%) !important;
+    border-right: 1px solid rgba(231, 189, 100, 0.16) !important;
+    box-shadow: 8px 0 28px rgba(0, 0, 0, 0.55);
+    transition: width 0.24s ease, padding 0.24s ease;
+}
+
+.admin-gis-sidebar {
+    width: 266px;
+    flex-shrink: 0;
+    min-height: 100vh;
+}
+
+.citizen-sidebar {
+    width: 262px;
+    flex-shrink: 0;
+    min-height: calc(100vh - 64px);
+}
+
+.pc-sidebar-collapsed .admin-gis-sidebar,
+.pc-sidebar-collapsed .citizen-sidebar {
+    width: 82px !important;
+    padding-left: 0.75rem !important;
+    padding-right: 0.75rem !important;
+}
+
+.pc-sidebar-collapsed .admin-gis-sidebar .pc-sidebar-label,
+.pc-sidebar-collapsed .citizen-sidebar .pc-sidebar-label,
+.pc-sidebar-collapsed .admin-gis-sidebar .nav-link span:not(.badge),
+.pc-sidebar-collapsed .citizen-sidebar .nav-link span:not(.badge),
+.pc-sidebar-collapsed .admin-gis-sidebar .badge,
+.pc-sidebar-collapsed .citizen-sidebar .badge,
+.pc-sidebar-collapsed .admin-gis-sidebar button span,
+.pc-sidebar-collapsed .citizen-sidebar button span {
+    display: none !important;
+}
+
+.pc-sidebar-collapsed .admin-gis-sidebar .nav-link,
+.pc-sidebar-collapsed .citizen-sidebar .nav-link {
+    justify-content: center;
+    padding: 0.72rem;
+}
+
+.admin-sidebar-brand {
+    border-bottom: 1px solid rgba(231, 189, 100, 0.16) !important;
+}
+
+.admin-sidebar-logo {
+    width: 40px;
+    height: 40px;
+    border-radius: 12px;
+    background: linear-gradient(135deg, #F7E6C4 0%, #E7BD64 55%, #A56E36 100%);
+    color: #0E0904 !important;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 6px 18px rgba(231, 189, 100, 0.28);
+    flex-shrink: 0;
+}
+
+.admin-gis-nav .nav-link,
+.admin-sidebar-nav .nav-link,
+.citizen-sidebar-nav .nav-link {
+    color: rgba(245, 244, 247, 0.74) !important;
+    border-radius: 13px;
+    padding: 0.66rem 0.90rem;
+    font-weight: 500;
+    font-size: 0.91rem;
+    display: flex;
+    align-items: center;
+    gap: 0.72rem;
+    border: 1px solid transparent;
+    transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+}
+
+.admin-gis-nav .nav-link:hover,
+.admin-sidebar-nav .nav-link:hover,
+.citizen-sidebar-nav .nav-link:hover {
+    color: #F7E6C4 !important;
+    background: rgba(231, 189, 100, 0.10) !important;
+    border-color: rgba(231, 189, 100, 0.22);
+    transform: translateX(3px);
+}
+
+.admin-gis-nav .nav-link.active,
+.admin-sidebar-nav .nav-link.active,
+.citizen-sidebar-nav .nav-link.active {
+    color: #F7E6C4 !important;
+    background: linear-gradient(135deg, rgba(231, 189, 100, 0.20) 0%, rgba(165, 110, 54, 0.14) 100%) !important;
+    border-color: rgba(231, 189, 100, 0.42) !important;
+    box-shadow: 0 6px 16px rgba(231, 189, 100, 0.14), inset 3px 0 0 #E7BD64;
+}
+
+.admin-sidebar-badge,
+.sidebar-count-badge {
+    background: rgba(231, 189, 100, 0.22) !important;
+    color: #F7E6C4 !important;
+    border: 1px solid rgba(231, 189, 100, 0.36);
+    font-weight: 700;
+}
+
+.admin-gis-main,
+.citizen-main {
+    background: transparent !important;
+    min-width: 0;
+    position: relative;
+}
+
+.admin-avatar-pill,
+.pc-user-avatar {
+    width: 36px;
+    height: 36px;
+    border-radius: 11px;
+    background: linear-gradient(135deg, #F7E6C4 0%, #E7BD64 55%, #A56E36 100%) !important;
+    color: #0E0904 !important;
+    font-weight: 800;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 0 0 2px rgba(231, 189, 100, 0.28), 0 6px 14px rgba(231, 189, 100, 0.22);
+    flex-shrink: 0;
+}
+
+.pc-topbar-icon-btn {
+    width: 38px;
+    height: 38px;
+    border-radius: 12px !important;
+    background: rgba(231, 189, 100, 0.08) !important;
+    border: 1px solid rgba(231, 189, 100, 0.24) !important;
+    color: #F7E6C4 !important;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.18s ease;
+}
+
+.pc-topbar-icon-btn:hover {
+    background: rgba(231, 189, 100, 0.20) !important;
+    border-color: rgba(231, 189, 100, 0.50) !important;
+    color: #FFFFFF !important;
+}
+
+/* --------------------------------------------------------------------------
+   Charcoal Glass Cards, Hero Banner & Golden Typography
+   -------------------------------------------------------------------------- */
+.pc-glass-card,
+.gis-card,
+.parkcare-card,
+.stat-card,
+.action-card,
+.worker-task-card,
+.parkcare-dashboard-content .card {
+    background: linear-gradient(160deg, rgba(24, 20, 17, 0.92) 0%, rgba(16, 13, 10, 0.94) 100%) !important;
+    border: 1px solid var(--pc-border-gold) !important;
+    border-radius: var(--pc-radius) !important;
+    box-shadow: var(--pc-shadow-panel) !important;
+    color: var(--pc-white);
+    transition: transform 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease;
+}
+
+.pc-glass-card:hover,
+.gis-card:hover,
+.stat-card:hover,
+.action-card:hover,
+.worker-task-card:hover {
+    transform: translateY(-3px);
+    border-color: var(--pc-border-gold-strong) !important;
+    box-shadow: 0 22px 46px -14px rgba(0, 0, 0, 0.85), 0 0 26px rgba(231, 189, 100, 0.12), inset 0 1px 0 rgba(247, 230, 196, 0.18) !important;
+}
+
+.pc-hero-glass {
+    position: relative;
+    overflow: hidden;
+    background: linear-gradient(135deg, rgba(26, 20, 14, 0.94) 0%, rgba(21, 18, 16, 0.94) 68%, rgba(165, 110, 54, 0.18) 100%) !important;
+    border: 1px solid rgba(231, 189, 100, 0.30) !important;
+    border-radius: var(--pc-radius-lg) !important;
+    box-shadow: 0 22px 50px -16px rgba(0, 0, 0, 0.82), inset 0 1px 0 rgba(247, 230, 196, 0.18);
+}
+
+.pc-hero-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    padding: 0.32rem 0.88rem;
+    border-radius: 999px;
+    background: rgba(231, 189, 100, 0.14);
+    border: 1px solid rgba(231, 189, 100, 0.36);
+    color: #F7E6C4;
+    font-size: 0.76rem;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+}
+
+.pc-3d-emblem {
+    filter: drop-shadow(0 10px 22px rgba(231, 189, 100, 0.24));
+}
+
+.pc-kpi-value {
+    font-size: 2rem;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    color: var(--pc-white);
+    line-height: 1.1;
+}
+
+.pc-kpi-label {
+    font-size: 0.76rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--pc-muted);
+}
+
+.pc-kpi-icon-3d,
+.icon-pill {
+    width: 44px;
+    height: 44px;
+    border-radius: 14px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.12rem;
+    background: linear-gradient(145deg, rgba(231, 189, 100, 0.22) 0%, rgba(21, 18, 16, 0.95) 100%) !important;
+    border: 1px solid rgba(231, 189, 100, 0.34);
+    color: #E7BD64 !important;
+    box-shadow: 0 8px 18px rgba(0, 0, 0, 0.36), inset 0 1px 0 rgba(247, 230, 196, 0.22);
+    flex-shrink: 0;
+}
+
+.pc-kpi-icon-3d--amber,
+.icon-pill-warning {
+    color: #F7E6C4 !important;
+    border-color: rgba(247, 230, 196, 0.36);
+    background: linear-gradient(145deg, rgba(231, 189, 100, 0.28) 0%, rgba(21, 18, 16, 0.95) 100%) !important;
+}
+
+.pc-kpi-icon-3d--sky,
+.icon-pill-info {
+    color: #E2E8F0 !important;
+    border-color: rgba(226, 232, 240, 0.28);
+    background: linear-gradient(145deg, rgba(148, 163, 184, 0.22) 0%, rgba(21, 18, 16, 0.95) 100%) !important;
+}
+
+.pc-kpi-icon-3d--rose {
+    color: #FDA4AF !important;
+    border-color: rgba(253, 164, 175, 0.34);
+    background: linear-gradient(145deg, rgba(244, 63, 94, 0.20) 0%, rgba(21, 18, 16, 0.95) 100%) !important;
+}
+
+.pc-kpi-icon-3d--mint {
+    color: #F7E6C4 !important;
+}
+
+/* Text, Surfaces & Sub-Page Harmonization */
+.parkcare-dashboard-content h1,
+.parkcare-dashboard-content h2,
+.parkcare-dashboard-content h3,
+.parkcare-dashboard-content h4,
+.parkcare-dashboard-content h5,
+.parkcare-dashboard-content h6,
+.parkcare-dashboard-content .h1,
+.parkcare-dashboard-content .h2,
+.parkcare-dashboard-content .h3,
+.parkcare-dashboard-content .h4,
+.parkcare-dashboard-content .h5,
+.parkcare-dashboard-content .h6,
+.parkcare-dashboard-content .fw-bold,
+.parkcare-dashboard-content .fw-semibold {
+    color: var(--pc-white);
+}
+
+.parkcare-dashboard-content .text-dark {
+    color: var(--pc-white) !important;
+}
+
+.parkcare-dashboard-content .text-muted,
+.parkcare-dashboard-content .text-secondary {
+    color: var(--pc-muted) !important;
+}
+
+.parkcare-dashboard-content .text-success,
+.parkcare-dashboard-content .text-gold {
+    color: #E7BD64 !important;
+}
+
+.parkcare-dashboard-content .bg-white,
+.parkcare-dashboard-content .bg-light,
+.parkcare-dashboard-content .card-header {
+    background-color: rgba(21, 18, 16, 0.78) !important;
+    color: var(--pc-white) !important;
+    border-color: rgba(231, 189, 100, 0.16) !important;
+}
+
+.parkcare-dashboard-content .bg-success-subtle,
+.parkcare-dashboard-content .bg-gold-subtle {
+    background-color: rgba(231, 189, 100, 0.16) !important;
+    color: #F7E6C4 !important;
+}
+
+.parkcare-dashboard-content .border,
+.parkcare-dashboard-content .border-top,
+.parkcare-dashboard-content .border-bottom {
+    border-color: rgba(231, 189, 100, 0.18) !important;
+}
+
+/* Tables */
+.parkcare-dashboard-content .table {
+    --bs-table-color: #EAE8EC;
+    --bs-table-bg: transparent;
+    --bs-table-border-color: rgba(231, 189, 100, 0.14);
+    --bs-table-hover-color: #FFFFFF;
+    --bs-table-hover-bg: rgba(231, 189, 100, 0.08);
+    color: #EAE8EC;
+}
+
+.parkcare-dashboard-content .table thead th,
+.parkcare-dashboard-content .table-light th {
+    background: rgba(14, 9, 4, 0.88) !important;
+    color: #F7E6C4 !important;
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    border-bottom: 1px solid rgba(231, 189, 100, 0.24) !important;
+}
+
+/* Forms & Inputs */
+.parkcare-dashboard-content .form-control,
+.parkcare-dashboard-content .form-select,
+.parkcare-dashboard-content .input-group-text,
+.admin-gis-topbar .form-control {
+    background-color: rgba(14, 9, 4, 0.86) !important;
+    border: 1px solid rgba(231, 189, 100, 0.24) !important;
+    color: var(--pc-white) !important;
+    border-radius: 12px;
+}
+
+.parkcare-dashboard-content .form-control::placeholder,
+.admin-gis-topbar .form-control::placeholder {
+    color: var(--pc-muted) !important;
+}
+
+.parkcare-dashboard-content .form-control:focus,
+.parkcare-dashboard-content .form-select:focus,
+.admin-gis-topbar .form-control:focus {
+    background-color: #151210 !important;
+    border-color: #E7BD64 !important;
+    box-shadow: 0 0 0 0.2rem rgba(231, 189, 100, 0.20) !important;
+}
+
+.parkcare-dashboard-content .form-label {
+    color: #F7E6C4;
+    font-weight: 600;
+}
+
+/* Dropdowns, Lists & Progress */
+.parkcare-dashboard-body .dropdown-menu {
+    background: #151210 !important;
+    border: 1px solid rgba(231, 189, 100, 0.26) !important;
+    border-radius: 16px !important;
+    color: var(--pc-white) !important;
+    box-shadow: 0 18px 40px rgba(0, 0, 0, 0.80) !important;
+}
+
+.parkcare-dashboard-body .dropdown-item {
+    color: #EAE8EC !important;
+}
+
+.parkcare-dashboard-body .dropdown-item:hover {
+    background: rgba(231, 189, 100, 0.14) !important;
+    color: #F7E6C4 !important;
+}
+
+.parkcare-dashboard-body .dropdown-divider {
+    border-color: rgba(231, 189, 100, 0.16) !important;
+}
+
+.parkcare-dashboard-content .list-group-item {
+    background: rgba(14, 9, 4, 0.65) !important;
+    border-color: rgba(231, 189, 100, 0.16) !important;
+    color: #EAE8EC !important;
+}
+
+.parkcare-dashboard-content .progress {
+    background-color: rgba(255, 255, 255, 0.08) !important;
+    border-radius: 999px;
+}
+
+/* Gold Action Buttons */
+.btn-forest,
+.btn-pc-emerald,
+.btn-pc-gold {
+    background: linear-gradient(135deg, #F7E6C4 0%, #E7BD64 52%, #A56E36 100%) !important;
+    border: 1px solid rgba(247, 230, 196, 0.48) !important;
+    color: #0E0904 !important;
+    font-weight: 700 !important;
+    border-radius: 12px !important;
+    box-shadow: 0 8px 20px rgba(231, 189, 100, 0.22);
+    transition: transform 0.18s ease, box-shadow 0.18s ease, filter 0.18s ease;
+}
+
+.btn-forest:hover,
+.btn-pc-emerald:hover,
+.btn-pc-gold:hover {
+    filter: brightness(1.06);
+    transform: translateY(-1px);
+    box-shadow: 0 12px 24px rgba(231, 189, 100, 0.34);
+    color: #0E0904 !important;
+}
+
+.btn-outline-forest,
+.btn-pc-glass {
+    background: rgba(231, 189, 100, 0.10) !important;
+    border: 1px solid rgba(231, 189, 100, 0.32) !important;
+    color: #F7E6C4 !important;
+    font-weight: 600 !important;
+    border-radius: 12px !important;
+    transition: all 0.18s ease;
+}
+
+.btn-outline-forest:hover,
+.btn-pc-glass:hover {
+    background: rgba(231, 189, 100, 0.22) !important;
+    border-color: rgba(247, 230, 196, 0.56) !important;
+    color: #FFFFFF !important;
+    transform: translateY(-1px);
+}
+
+/* Circular SLA Indicator */
+.sla-ring-wrapper {
+    width: 128px;
+    height: 128px;
+    position: relative;
+}
+
+.sla-ring {
+    width: 128px;
+    height: 128px;
+    position: relative;
+    transform: rotate(-90deg);
+}
+
+.sla-ring-bg {
+    fill: none;
+    stroke: rgba(231, 189, 100, 0.14);
+    stroke-width: 10;
+}
+
+.sla-ring-progress,
+.sla-ring-fill {
+    fill: none;
+    stroke: #E7BD64;
+    stroke-width: 10;
+    stroke-linecap: round;
+    filter: drop-shadow(0 0 8px rgba(231, 189, 100, 0.45));
+}
+
+.sla-ring-center,
+.sla-ring-text {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    color: var(--pc-white);
+}
+
+/* Smooth Subtle Staggered Entrance & 3D Iris Dashboard Rise */
+@keyframes pcCardRise {
+    0% { opacity: 0; transform: translateY(12px); }
+    100% { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes pcIrisDashboardRise {
+    0% {
+        opacity: 0;
+        transform: perspective(1400px) rotateX(9deg) translateY(24px) scale(0.985);
+    }
+    100% {
+        opacity: 1;
+        transform: perspective(1400px) rotateX(0deg) translateY(0) scale(1);
+    }
+}
+
+.pc-dashboard-rise {
+    transform-origin: center top;
+    animation: pcIrisDashboardRise 0.85s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.pc-iris-halo {
+    position: relative;
+}
+
+.pc-iris-halo::before {
+    content: "";
+    position: absolute;
+    top: -42px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: min(720px, 92%);
+    height: 110px;
+    background: radial-gradient(ellipse at center, rgba(247, 230, 196, 0.24) 0%, rgba(231, 189, 100, 0.12) 45%, transparent 75%);
+    pointer-events: none;
+    z-index: 0;
+}
+
+.pc-stagger {
+    animation: pcCardRise 0.46s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.pc-stagger-1 { animation-delay: 0.04s; }
+.pc-stagger-2 { animation-delay: 0.09s; }
+.pc-stagger-3 { animation-delay: 0.14s; }
+.pc-stagger-4 { animation-delay: 0.19s; }
+.pc-stagger-5 { animation-delay: 0.24s; }
+.pc-stagger-6 { animation-delay: 0.29s; }
+
+/* Leaflet Map Borders */
+.parkcare-map-container,
+.admin-gis-map,
+.leaflet-container {
+    border-radius: 16px !important;
+    border: 1px solid rgba(231, 189, 100, 0.26) !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .pc-stagger,
+    .pc-dashboard-rise {
+        animation: none !important;
+    }
+
+    .pc-glass-card:hover,
+    .gis-card:hover,
+    .stat-card:hover,
+    .action-card:hover,
+    .worker-task-card:hover {
+        transform: none !important;
+    }
+}
+
+@media (max-width: 767.98px) {
+    .pc-kpi-value {
+        font-size: 1.65rem;
+    }
+}
+
+@media print {
+    body.parkcare-dashboard-body {
+        background: #ffffff !important;
+        color: #111827 !important;
+    }
+
+    .pc-energy-backdrop,
+    .admin-gis-sidebar,
+    .citizen-sidebar,
+    .admin-gis-topbar,
+    .citizen-topbar {
+        display: none !important;
+    }
+
+    .pc-glass-card,
+    .gis-card,
+    .parkcare-dashboard-content .card {
+        background: #ffffff !important;
+        color: #111827 !important;
+        border: 1px solid #d1d5db !important;
+        box-shadow: none !important;
+    }
+
+    .parkcare-dashboard-content h1,
+    .parkcare-dashboard-content h2,
+    .parkcare-dashboard-content h3,
+    .parkcare-dashboard-content h4,
+    .parkcare-dashboard-content h5,
+    .parkcare-dashboard-content h6,
+    .parkcare-dashboard-content .text-dark,
+    .pc-kpi-value {
+        color: #111827 !important;
+    }
+}

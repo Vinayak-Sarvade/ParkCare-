@@ -22,6 +22,7 @@
     <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
     <!-- LUMOUR 3s Startup Splash Styles -->
     <link rel="stylesheet" href="{{ url_for('static', filename='css/lumour_splash.css') }}">
+    {% block layout_head %}{% endblock %}
     {% block extra_head %}{% endblock %}
     <script>
         /* Pre-paint check prevents any flash of the page underneath on initial load */
@@ -42,8 +43,9 @@
         })();
     </script>
 </head>
-<body>
+<body class="{% block body_class %}{% endblock %}">
     {% include "partials/_lumour_splash.html" %}
+    {% block background_canvas %}{% endblock %}
     {% block navbar %}
     <!-- Responsive Navigation Bar -->
     <nav class="navbar navbar-expand-lg navbar-dark navbar-parkcare sticky-top">
@@ -70,10 +72,7 @@
                         <a class="nav-link {% if request.endpoint == 'main.index' %}active{% endif %}" href="{{ url_for('main.index') }}">Home</a>
                     </li>
                     <li class="nav-item">
-                        <a class="nav-link" href="{{ url_for('main.index') }}#overview">Roles</a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link" href="{{ url_for('main.health') }}">Health API</a>
+                        <a class="nav-link {% if request.endpoint == 'main.roles' %}active{% endif %}" href="{{ url_for('main.roles') }}">Roles</a>
                     </li>
                     {% if current_user %}
                     <li class="nav-item">
@@ -152,6 +151,7 @@
     <script src="{{ url_for('static', filename='js/lumour_splash.js') }}"></script>
     <script src="{{ url_for('static', filename='js/parkcare_ai.js') }}"></script>
     <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+    {% block layout_scripts %}{% endblock %}
     {% block extra_scripts %}{% endblock %}
 </body>
 </html>

@@ -2,6 +2,8 @@
 
 from datetime import datetime, timezone
 
+from sqlalchemy.exc import IntegrityError
+
 from app.extensions import db
 
 
@@ -68,10 +70,15 @@ class Park(db.Model):
 
 
 def seed_default_parks() -> None:
-    """Populate initial parks when the parks table is empty."""
-    if Park.query.first() is not None:
+    """Populate initial parks idempotently without failing under concurrent startup."""
+    existing_names = {row[0] for row in db.session.query(Park.name).all()}
+    missing = [park_data for park_data in DEFAULT_PARKS if park_data["name"] not in existing_names]
+    if not missing:
         return
 
-    for park_data in DEFAULT_PARKS:
+    for park_data in missing:
         db.session.add(Park(**park_data))
-    db.session.commit()
+    try:
+        db.session.commit()
+    except IntegrityError:
+        db.session.rollback()

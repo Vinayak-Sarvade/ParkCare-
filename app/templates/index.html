@@ -1,113 +1,209 @@
-{% extends "base.html" %}
+{% extends "public_layout.html" %}
 
-{% block title %}ParkCare | Smart Park Maintenance Complaint Tracker{% endblock %}
+{% block title %}ParkCare | Together, Let's Keep Our Parks Beautiful{% endblock %}
 
 {% block content %}
-<!-- Hero Section -->
-<section class="hero-section">
+<!-- Hero Section Scoped with Lightweight 3D Liquid-Metal Wave Background -->
+<div class="lm-hero-shell">
+    {% include "partials/_liquid_metal_bg.html" %}
     <div class="container">
-        <div class="row align-items-center g-4">
-            <div class="col-lg-8">
-                <span class="hero-badge mb-3">
-                    <i class="bi bi-leaf-fill"></i>
-                    Civic Green-Space Maintenance Platform
-                </span>
-                <h1 class="display-5 fw-bold mb-3">
-                    Keep Public Parks &amp; Gardens Clean, Safe, and Thriving
-                </h1>
-                <p class="lead hero-subtitle mb-4">
-                    ParkCare connects citizens, municipal administrators, and park maintenance crews
-                    in one streamlined system to report issues, coordinate repairs, and track resolution progress.
-                </p>
-                <div class="d-flex flex-wrap gap-3">
-                    {% if current_user %}
-                    <a href="{{ dashboard_url }}" class="btn btn-light text-forest fw-semibold px-4 py-2">
-                        <i class="bi bi-speedometer2 me-1"></i>
-                        Open My Dashboard
-                    </a>
-                    {% else %}
-                    <a href="{{ url_for('auth.register') }}" class="btn btn-light text-forest fw-semibold px-4 py-2">
-                        <i class="bi bi-person-plus-fill me-1"></i>
-                        Create Account
-                    </a>
-                    <a href="{{ url_for('auth.login') }}" class="btn btn-outline-light fw-semibold px-4 py-2">
-                        <i class="bi bi-box-arrow-in-right me-1"></i>
-                        Sign In
-                    </a>
-                    {% endif %}
-                    <a href="#system-status" class="btn btn-outline-light fw-semibold px-4 py-2">
-                        <i class="bi bi-activity me-1"></i>
-                        System Status
-                    </a>
+        <section class="lm-hero">
+            <div class="row align-items-center g-5 w-100">
+                <div class="col-lg-8">
+                    <span class="lm-eyebrow mb-4">
+                        <i class="bi bi-stars"></i>
+                        Smart Park &amp; Garden Maintenance Platform
+                    </span>
+
+                    <h1 class="lm-hero-title mb-4">
+                        Together, Let's Keep Our <strong>Parks Beautiful.</strong>
+                    </h1>
+
+                    <p class="lm-lead mb-4">
+                        Report park maintenance issues, track repairs and help create cleaner, greener and safer public spaces.
+                    </p>
+
+                    <div class="d-flex flex-wrap gap-3 pt-1">
+                        <a href="#about" class="btn btn-lm-primary">
+                            <span>Explore ParkCare</span>
+                            <i class="bi bi-arrow-right"></i>
+                        </a>
+                        <a
+                            href="{{ url_for('citizen.report_complaint') if current_user and current_user.role == 'citizen' else (dashboard_url if current_user else url_for('auth.login')) }}"
+                            class="btn btn-lm-glass"
+                        >
+                            <span>Report an Issue</span>
+                            <i class="bi bi-arrow-right"></i>
+                        </a>
+                    </div>
+                </div>
+
+                <div class="col-lg-4">
+                    <div class="lm-glass-card p-4">
+                        <div class="d-flex align-items-center justify-content-between mb-3">
+                            <span class="small text-uppercase fw-semibold text-secondary" style="letter-spacing: 0.08em;">
+                                System Status
+                            </span>
+                            {% if db_connected %}
+                            <span class="badge rounded-pill text-bg-success px-3 py-1">
+                                <i class="bi bi-circle-fill me-1" style="font-size: 0.5rem;"></i> Operational
+                            </span>
+                            {% else %}
+                            <span class="badge rounded-pill text-bg-danger px-3 py-1">
+                                <i class="bi bi-exclamation-triangle me-1"></i> Degraded
+                            </span>
+                            {% endif %}
+                        </div>
+
+                        <div class="d-flex align-items-center gap-3 mb-3">
+                            <div class="lm-icon-box flex-shrink-0">
+                                <i class="bi bi-tree-fill"></i>
+                            </div>
+                            <div>
+                                <div class="fw-semibold text-white">Live Civic Infrastructure</div>
+                                <div class="small text-secondary">{{ db_message }}</div>
+                            </div>
+                        </div>
+
+                        <div class="lm-divider my-3"></div>
+
+                        <ul class="list-unstyled small text-secondary d-grid gap-2 mb-0">
+                            <li class="d-flex align-items-center gap-2">
+                                <i class="bi bi-geo-alt text-white"></i>
+                                <span>OpenStreetMap &amp; Browser GPS Coordinates</span>
+                            </li>
+                            <li class="d-flex align-items-center gap-2">
+                                <i class="bi bi-shield-lock text-white"></i>
+                                <span>Werkzeug Password Hashing &amp; Role RBAC</span>
+                            </li>
+                            <li class="d-flex align-items-center gap-2">
+                                <i class="bi bi-camera text-white"></i>
+                                <span>Photo Evidence &amp; Field Resolution Proof</span>
+                            </li>
+                        </ul>
+                    </div>
                 </div>
             </div>
-            <div class="col-lg-4">
-                <div class="bg-white text-dark rounded-4 p-4 shadow-sm">
-                    <div class="d-flex align-items-center gap-2 text-forest fw-bold mb-2">
-                        <i class="bi bi-shield-lock-fill"></i>
-                        <span>Platform Foundation Active</span>
-                    </div>
-                    <p class="small text-forest-muted mb-3">
-                        Modular Flask architecture, SQLite ORM persistence, and role-based user authentication
-                        are live and ready.
+        </section>
+    </div>
+</div>
+
+<!-- 1. About ParkCare -->
+<section id="about" class="py-5">
+    <div class="container py-3">
+        <div class="lm-glass-card p-4 p-lg-5">
+            <div class="row align-items-center g-4">
+                <div class="col-lg-7">
+                    <span class="small text-uppercase fw-semibold text-secondary" style="letter-spacing: 0.1em;">
+                        01 / About ParkCare
+                    </span>
+                    <h2 class="lm-section-title mt-2 mb-3">
+                        A Connected Platform for Public Green Spaces
+                    </h2>
+                    <p class="text-secondary mb-3" style="line-height: 1.75;">
+                        ParkCare bridges everyday park visitors, municipal administrators, and field maintenance workers. Every broken bench, flooded path, overflowing bin, or damaged playground fixture is logged with exact GPS coordinates and tracked through verified repair.
                     </p>
-                    <ul class="list-unstyled small mb-0 d-grid gap-2">
-                        <li><i class="bi bi-check-circle-fill text-success me-2"></i>SQLite &amp; Flask-SQLAlchemy ORM</li>
-                        <li><i class="bi bi-check-circle-fill text-success me-2"></i>Werkzeug Password Hashing</li>
-                        <li><i class="bi bi-check-circle-fill text-success me-2"></i>Citizen, Admin &amp; Worker Access</li>
-                    </ul>
+                    <a href="{{ url_for('main.roles') }}" class="btn btn-lm-glass btn-sm px-4 py-2">
+                        <span>Explore User Roles</span>
+                        <i class="bi bi-arrow-right"></i>
+                    </a>
+                </div>
+                <div class="col-lg-5">
+                    <div class="row g-3">
+                        <div class="col-6">
+                            <div class="p-3 rounded-4 border border-secondary border-opacity-25 h-100" style="background: #04060B;">
+                                <i class="bi bi-pin-map fs-4 text-white d-block mb-2"></i>
+                                <div class="fw-semibold text-white small">GPS Precision</div>
+                                <div class="small text-secondary">Pin exact coordinates on OpenStreetMap.</div>
+                            </div>
+                        </div>
+                        <div class="col-6">
+                            <div class="p-3 rounded-4 border border-secondary border-opacity-25 h-100" style="background: #04060B;">
+                                <i class="bi bi-diagram-3 fs-4 text-white d-block mb-2"></i>
+                                <div class="fw-semibold text-white small">Tracked Stages</div>
+                                <div class="small text-secondary">Audited lifecycle from report to closure.</div>
+                            </div>
+                        </div>
+                        <div class="col-6">
+                            <div class="p-3 rounded-4 border border-secondary border-opacity-25 h-100" style="background: #04060B;">
+                                <i class="bi bi-cpu fs-4 text-white d-block mb-2"></i>
+                                <div class="fw-semibold text-white small">AI Assistance</div>
+                                <div class="small text-secondary">Smart category &amp; priority suggestions.</div>
+                            </div>
+                        </div>
+                        <div class="col-6">
+                            <div class="p-3 rounded-4 border border-secondary border-opacity-25 h-100" style="background: #04060B;">
+                                <i class="bi bi-bar-chart fs-4 text-white d-block mb-2"></i>
+                                <div class="fw-semibold text-white small">Live Analytics</div>
+                                <div class="small text-secondary">Real SQLite cleanliness &amp; SLA views.</div>
+                            </div>
+                        </div>
+                    </div>
                 </div>
             </div>
         </div>
     </div>
 </section>
 
-<!-- Role & Platform Overview -->
-<section id="overview" class="py-5">
-    <div class="container">
-        <div class="text-center mb-4">
-            <h2 class="fw-bold text-forest">Connected Roles in ParkCare</h2>
-            <p class="text-forest-muted mb-0">
-                Designed around three coordinated user groups for transparent municipal park upkeep.
+<!-- 2. How ParkCare Works -->
+<section id="how-it-works" class="py-5">
+    <div class="container py-2">
+        <div class="text-center mb-5">
+            <span class="small text-uppercase fw-semibold text-secondary" style="letter-spacing: 0.1em;">
+                02 / Workflow
+            </span>
+            <h2 class="lm-section-title mt-2">How ParkCare Works</h2>
+            <p class="lm-section-subtitle mx-auto mb-0">
+                Four transparent steps turn a citizen report into verified field maintenance.
             </p>
         </div>
 
         <div class="row g-4">
-            <div class="col-md-4">
-                <div class="parkcare-card h-100 p-4">
-                    <div class="icon-pill mb-3">
-                        <i class="bi bi-people-fill"></i>
+            <div class="col-md-6 col-xl-3">
+                <div class="lm-glass-card p-4 h-100">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <div class="lm-icon-box"><i class="bi bi-camera-fill"></i></div>
+                        <span class="small fw-semibold text-secondary">STEP 01</span>
                     </div>
-                    <h3 class="h5 fw-bold text-forest">Citizens</h3>
-                    <p class="text-forest-muted small mb-0">
-                        Report damaged benches, broken lighting, overgrown paths, or litter with park
-                        location pins, photos, and live ticket tracking.
+                    <h3 class="h5 fw-semibold text-white">Submit Report</h3>
+                    <p class="small text-secondary mb-0">
+                        Citizens pick a park, capture GPS coordinates, upload a photograph, and receive a unique ticket number.
                     </p>
                 </div>
             </div>
-
-            <div class="col-md-4">
-                <div class="parkcare-card h-100 p-4">
-                    <div class="icon-pill mb-3">
-                        <i class="bi bi-building-gear"></i>
+            <div class="col-md-6 col-xl-3">
+                <div class="lm-glass-card p-4 h-100">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <div class="lm-icon-box"><i class="bi bi-shield-check"></i></div>
+                        <span class="small fw-semibold text-secondary">STEP 02</span>
                     </div>
-                    <h3 class="h5 fw-bold text-forest">Municipal Administrators</h3>
-                    <p class="text-forest-muted small mb-0">
-                        Triage incoming complaints, prioritize urgent hazards, assign maintenance teams,
-                        and monitor park health analytics.
+                    <h3 class="h5 fw-semibold text-white">Verify &amp; Prioritize</h3>
+                    <p class="small text-secondary mb-0">
+                        Administrators review evidence, verify severity, check nearby duplicates, and assign maintenance crews.
                     </p>
                 </div>
             </div>
-
-            <div class="col-md-4">
-                <div class="parkcare-card h-100 p-4">
-                    <div class="icon-pill mb-3">
-                        <i class="bi bi-tools"></i>
+            <div class="col-md-6 col-xl-3">
+                <div class="lm-glass-card p-4 h-100">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <div class="lm-icon-box"><i class="bi bi-wrench-adjustable-circle"></i></div>
+                        <span class="small fw-semibold text-secondary">STEP 03</span>
                     </div>
-                    <h3 class="h5 fw-bold text-forest">Maintenance Workers</h3>
-                    <p class="text-forest-muted small mb-0">
-                        View assigned field tasks, update repair statuses from on-site inspections,
-                        and upload resolution notes.
+                    <h3 class="h5 fw-semibold text-white">Dispatch &amp; Repair</h3>
+                    <p class="small text-secondary mb-0">
+                        Workers inspect assigned locations, navigate via maps, start work, and update repair status.
+                    </p>
+                </div>
+            </div>
+            <div class="col-md-6 col-xl-3">
+                <div class="lm-glass-card p-4 h-100">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <div class="lm-icon-box"><i class="bi bi-patch-check-fill"></i></div>
+                        <span class="small fw-semibold text-secondary">STEP 04</span>
+                    </div>
+                    <h3 class="h5 fw-semibold text-white">Confirm Resolution</h3>
+                    <p class="small text-secondary mb-0">
+                        Completion notes and resolution photographs update the ticket status transparently for citizens.
                     </p>
                 </div>
             </div>
@@ -115,33 +211,193 @@
     </div>
 </section>
 
-<!-- Live Backend & Database Connectivity Status -->
-<section id="system-status" class="pb-5">
-    <div class="container">
-        <div class="status-card p-4 shadow-sm {% if not db_connected %}status-error{% endif %}">
-            <div class="row align-items-center g-3">
-                <div class="col-md-8">
-                    <h2 class="h5 fw-bold text-forest mb-1">
-                        <i class="bi bi-database-check me-2"></i>
-                        Backend &amp; Database Status
-                    </h2>
-                    <p class="text-forest-muted small mb-0">
-                        {{ db_message }}
-                    </p>
+<!-- 3. Our Connected Roles -->
+<section id="overview" class="py-5">
+    <div class="container py-2">
+        <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-end gap-3 mb-4">
+            <div>
+                <span class="small text-uppercase fw-semibold text-secondary" style="letter-spacing: 0.1em;">
+                    03 / Access Control
+                </span>
+                <h2 class="lm-section-title mt-2 mb-1">Our Connected Roles</h2>
+                <p class="lm-section-subtitle mb-0">
+                    Dedicated dashboards engineered for each group in the maintenance lifecycle.
+                </p>
+            </div>
+            <a href="{{ url_for('main.roles') }}" class="btn btn-lm-glass btn-sm px-4 py-2">
+                <span>View Roles Page</span>
+                <i class="bi bi-arrow-right"></i>
+            </a>
+        </div>
+
+        <div class="row g-4">
+            <div class="col-md-4">
+                <div class="lm-glass-card p-4 h-100 d-flex flex-column justify-content-between">
+                    <div>
+                        <div class="lm-icon-box mb-3"><i class="bi bi-people-fill"></i></div>
+                        <h3 class="h5 fw-semibold text-white">Citizens</h3>
+                        <p class="small text-secondary mb-4">
+                            Report park issues, upload photos and track complaints.
+                        </p>
+                    </div>
+                    <a href="{{ url_for('auth.login', role='citizen') }}" class="small fw-semibold text-white text-decoration-none d-inline-flex align-items-center gap-2">
+                        <span>Citizen Login</span>
+                        <i class="bi bi-arrow-right"></i>
+                    </a>
                 </div>
-                <div class="col-md-4 text-md-end">
-                    {% if db_connected %}
-                    <span class="badge rounded-pill text-bg-success px-3 py-2">
-                        <i class="bi bi-check-circle me-1"></i> Operational
-                    </span>
-                    {% else %}
-                    <span class="badge rounded-pill text-bg-danger px-3 py-2">
-                        <i class="bi bi-exclamation-triangle me-1"></i> Attention Needed
-                    </span>
-                    {% endif %}
+            </div>
+            <div class="col-md-4">
+                <div class="lm-glass-card p-4 h-100 d-flex flex-column justify-content-between">
+                    <div>
+                        <div class="lm-icon-box mb-3"><i class="bi bi-shield-fill-check"></i></div>
+                        <h3 class="h5 fw-semibold text-white">Administrators</h3>
+                        <p class="small text-secondary mb-4">
+                            Manage parks, monitor complaints and assign maintenance tasks.
+                        </p>
+                    </div>
+                    <a href="{{ url_for('auth.login', role='admin') }}" class="small fw-semibold text-white text-decoration-none d-inline-flex align-items-center gap-2">
+                        <span>Admin Login</span>
+                        <i class="bi bi-arrow-right"></i>
+                    </a>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="lm-glass-card p-4 h-100 d-flex flex-column justify-content-between">
+                    <div>
+                        <div class="lm-icon-box mb-3"><i class="bi bi-tools"></i></div>
+                        <h3 class="h5 fw-semibold text-white">Workers</h3>
+                        <p class="small text-secondary mb-4">
+                            View assigned tasks, update work progress and complete maintenance work.
+                        </p>
+                    </div>
+                    <a href="{{ url_for('auth.login', role='worker') }}" class="small fw-semibold text-white text-decoration-none d-inline-flex align-items-center gap-2">
+                        <span>Worker Login</span>
+                        <i class="bi bi-arrow-right"></i>
+                    </a>
                 </div>
             </div>
         </div>
     </div>
 </section>
+
+<!-- 4. Park Maintenance Features & 5. Why ParkCare Matters -->
+<section id="features" class="py-5">
+    <div class="container py-2">
+        <div class="row g-4">
+            <div class="col-lg-6">
+                <div class="lm-glass-card p-4 p-lg-5 h-100">
+                    <span class="small text-uppercase fw-semibold text-secondary" style="letter-spacing: 0.1em;">
+                        04 / Capabilities
+                    </span>
+                    <h2 class="h3 fw-light text-white mt-2 mb-4">Park Maintenance Features</h2>
+                    <div class="d-grid gap-3">
+                        <div class="d-flex gap-3 align-items-start">
+                            <span class="lm-icon-box flex-shrink-0" style="width: 42px; height: 42px; font-size: 1rem;">
+                                <i class="bi bi-map"></i>
+                            </span>
+                            <div>
+                                <div class="fw-semibold text-white small">Interactive OpenStreetMap Layers</div>
+                                <div class="small text-secondary">Color-coded markers distinguish submitted, assigned, in-progress, and resolved park issues.</div>
+                            </div>
+                        </div>
+                        <div class="d-flex gap-3 align-items-start">
+                            <span class="lm-icon-box flex-shrink-0" style="width: 42px; height: 42px; font-size: 1rem;">
+                                <i class="bi bi-chat-dots"></i>
+                            </span>
+                            <div>
+                                <div class="fw-semibold text-white small">ParkCare AI Green Assistant</div>
+                                <div class="small text-secondary">Built-in conversational assistant answering park maintenance and tracking questions.</div>
+                            </div>
+                        </div>
+                        <div class="d-flex gap-3 align-items-start">
+                            <span class="lm-icon-box flex-shrink-0" style="width: 42px; height: 42px; font-size: 1rem;">
+                                <i class="bi bi-file-earmark-spreadsheet"></i>
+                            </span>
+                            <div>
+                                <div class="fw-semibold text-white small">CSV Exports &amp; Printable Reports</div>
+                                <div class="small text-secondary">Administrators can filter complaint records by park, status, and date range for reporting.</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-6">
+                <div class="lm-glass-card p-4 p-lg-5 h-100">
+                    <span class="small text-uppercase fw-semibold text-secondary" style="letter-spacing: 0.1em;">
+                        05 / Impact
+                    </span>
+                    <h2 class="h3 fw-light text-white mt-2 mb-4">Why ParkCare Matters</h2>
+                    <div class="d-grid gap-3">
+                        <div class="d-flex gap-3 align-items-start">
+                            <span class="lm-icon-box flex-shrink-0" style="width: 42px; height: 42px; font-size: 1rem;">
+                                <i class="bi bi-brightness-high"></i>
+                            </span>
+                            <div>
+                                <div class="fw-semibold text-white small">Safer Public Spaces</div>
+                                <div class="small text-secondary">Promptly reporting broken lighting, damaged paths, and playground hazards keeps parks safe for families.</div>
+                            </div>
+                        </div>
+                        <div class="d-flex gap-3 align-items-start">
+                            <span class="lm-icon-box flex-shrink-0" style="width: 42px; height: 42px; font-size: 1rem;">
+                                <i class="bi bi-droplet"></i>
+                            </span>
+                            <div>
+                                <div class="fw-semibold text-white small">Sustainable Garden Upkeep</div>
+                                <div class="small text-secondary">Detecting water leakages, dry plants, and waste overflow early protects urban greenery.</div>
+                            </div>
+                        </div>
+                        <div class="d-flex gap-3 align-items-start">
+                            <span class="lm-icon-box flex-shrink-0" style="width: 42px; height: 42px; font-size: 1rem;">
+                                <i class="bi bi-clock-history"></i>
+                            </span>
+                            <div>
+                                <div class="fw-semibold text-white small">Transparent Civic Accountability</div>
+                                <div class="small text-secondary">Every status transition records timestamped history visible to administrators and reporting citizens.</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- 6. Call-to-Action Section -->
+<section class="py-5">
+    <div class="container pb-4">
+        <div class="lm-glass-card p-4 p-lg-5 text-center">
+            <span class="lm-eyebrow mb-3">
+                <i class="bi bi-compass"></i>
+                Get Started
+            </span>
+            <h2 class="lm-section-title mb-3">Help Keep Every Park Thriving</h2>
+            <p class="lm-section-subtitle mx-auto mb-4">
+                Sign in to access your Citizen, Worker, or Administrator workspace, or create a new ParkCare account.
+            </p>
+            <div class="d-flex flex-wrap justify-content-center gap-3">
+                {% if current_user %}
+                <a href="{{ dashboard_url }}" class="btn btn-lm-primary">
+                    <span>Open My Dashboard</span>
+                    <i class="bi bi-arrow-right"></i>
+                </a>
+                {% else %}
+                <a href="{{ url_for('auth.register') }}" class="btn btn-lm-primary">
+                    <span>Create ParkCare Account</span>
+                    <i class="bi bi-arrow-right"></i>
+                </a>
+                <a href="{{ url_for('auth.login') }}" class="btn btn-lm-glass">
+                    <span>Sign In</span>
+                    <i class="bi bi-arrow-right"></i>
+                </a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js" crossorigin="anonymous"></script>
+<script src="{{ url_for('static', filename='js/liquid_metal_bg.js') }}"></script>
 {% endblock %}

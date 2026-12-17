@@ -1,133 +1,94 @@
-# ParkCare – Production Deployment Guide (Stage 10)
+# ParkCare – Free Production Deployment Guide (Render Free + Neon PostgreSQL)
 
-This guide covers production deployment for **ParkCare – Smart Public Park & Garden Maintenance Complaint Management System** without losing existing SQLite records, uploaded complaint photos, or Gemini AI functionality.
+This guide covers deploying **ParkCare – Smart Public Park & Garden Maintenance Complaint Management System** at **₹0 / $0 monthly cost** using **Render Free Web Service** and **Neon Free PostgreSQL**, with persistent photo storage in PostgreSQL (`uploaded_media` `BYTEA`).
 
 ---
 
-## 1. Hosting Platform Recommendation & Comparison
+## 1. Zero-Cost Architecture (₹0 Budget)
 
-Because ParkCare stores relational data (`parkcare.db`) and uploaded citizen/worker photos (`UPLOAD_FOLDER`), **ephemeral free containers (such as Render Free Web Service or Koyeb Free) wipe local files on every redeploy or sleep cycle**. Choose one of the persistent options below:
-
-| Platform | Monthly Cost | Persistence (`DB` + `Uploads`) | Gemini API Access | Verdict |
-| --- | --- | --- | --- | --- |
-| **Render Web Service + Persistent Disk** | ~$7.25/mo (`Starter` + 1 GB disk) | Persistent disk mounted at `/var/data` keeps both `parkcare.db` and `uploads/` across deploys | Full outbound HTTPS | **Recommended for Production** (supports Gunicorn, auto-HTTPS, zero code rewrite) |
-| **Railway Hobby + Volume** | ~$5/mo usage credit | Persistent Volume mounted at `/var/data` keeps SQLite + photos | Full outbound HTTPS | **Recommended Alternative** (simple GitHub deploy + volume) |
-| **PythonAnywhere Beginner** | **$0 / Free** | 512 MB persistent filesystem keeps `instance/parkcare.db` + `uploads/` | Outbound calls may require allowlisted domains on free tier; upgrade ($5/mo) removes proxy restrictions | **Best Zero-Cost Option** if testing SQLite + uploads, subject to outbound API allowlist |
-| **Render Free + Managed PostgreSQL + Object Storage** | $0 (with DB expiration limits) | PostgreSQL persists DB; requires S3/Cloudinary for photos | Full outbound HTTPS | Only if `$0` cloud cost is mandatory and photos are migrated to object storage |
+- **Web Hosting:** **Render Web Service (`plan: free`)** — auto-HTTPS, Gunicorn (`--workers 1 --threads 4 --preload`), unrestricted outbound Gemini API access.
+- **Database & Photo Storage:** **Neon Free PostgreSQL** (`500 MB` persistent storage) — persists all `users`, `parks`, `complaints`, `assignments`, `status_history`, `notifications`, and compressed complaint/completion photos (`uploaded_media` `BYTEA` column) across Render container restarts and 15-minute idle spin-downs.
+- **Image Optimization:** [app/services/upload_service.py](app/services/upload_service.py) validates JPG/JPEG/PNG/WEBP magic bytes (max `5 MB`), strips EXIF metadata, caps dimensions at `1600px`, and compresses uploads cleanly with Pillow before storing in PostgreSQL.
 
 ---
 
 ## 2. Required Environment Variables
 
-Configure these variables in your hosting provider's **Environment / Secrets** panel (never commit `.env` to GitHub — [`.gitignore`](.gitignore) excludes `.env`, `instance/`, `backups/`, and uploaded images):
+Configure these variables in Render's **Environment** panel (never commit `.env` to GitHub — [`.gitignore`](.gitignore) excludes `.env`, `.env.*`, `instance/`, `backups/`, and uploaded local files):
 
-| Variable | Required | Example Value | Purpose |
-| --- | --- | --- | --- |
-| `FLASK_ENV` | Yes | `production` | Enables production defaults (`SESSION_COOKIE_SECURE=True`, HTTPS URL scheme, dev secret warning) |
-| `FLASK_DEBUG` | Yes | `false` | Ensures Werkzeug interactive debugger is disabled |
-| `SECRET_KEY` | Yes | `<64-char random hex string>` | Signs Flask session cookies and CSRF tokens |
-| `DATABASE_URL` | Recommended | `sqlite:////var/data/parkcare.db` (or `postgresql://...`) | Points SQLAlchemy to persistent mounted disk or PostgreSQL |
-| `UPLOAD_FOLDER` | Recommended | `/var/data/uploads` | Stores complaint and worker completion photos on persistent disk |
-| `SESSION_COOKIE_SECURE` | Yes (HTTPS) | `true` | Sends session cookie strictly over HTTPS |
-| `PREFERRED_URL_SCHEME` | Yes | `https` | Generates HTTPS URLs behind reverse proxies |
-| `GEMINI_API_KEY` | Yes | `AQ...` / `AIza...` | Server-side Google Gemini API key (never exposed in JS/HTML) |
-| `GEMINI_CHAT_MODEL` | Optional | `gemini-3.1-flash-lite` | Fast low-latency Gemini model for ParkCare AI |
-
-Generate a cryptographically strong `SECRET_KEY` locally:
-```powershell
-.\venv\Scripts\python.exe -c "import secrets; print(secrets.token_hex(32))"
-```
+| Variable | Required | Value / Notes |
+| --- | --- | --- |
+| `FLASK_ENV` | Yes | `production` |
+| `FLASK_DEBUG` | Yes | `false` |
+| `SECRET_KEY` | Yes | Auto-generated via `render.yaml` (`generateValue: true`) or `python -c "import secrets; print(secrets.token_hex(32))"` |
+| `SESSION_COOKIE_SECURE` | Yes (HTTPS) | `true` (`false` only for local HTTP testing) |
+| `PREFERRED_URL_SCHEME` | Yes | `https` |
+| `DATABASE_URL` | Yes | Your **Neon** connection string (`postgresql://user:pass@ep-....neon.tech/neondb?sslmode=require`) |
+| `GEMINI_API_KEY` | Yes | Server-side Google Gemini API key (`sync: false` secret) |
+| `GEMINI_CHAT_MODEL` | Yes | `gemini-3.1-flash-lite` |
+| `GEMINI_TEXT_MODEL` | Yes | `gemini-3.1-flash-lite` |
+| `GEMINI_VISION_MODEL` | Yes | `gemini-3.1-flash-lite` |
 
 ---
 
-## 3. Database Setup & Zero-Loss Data Preservation
+## 3. Exact Free Deployment Steps (Neon + Render)
 
-ParkCare preserves existing records automatically at startup via idempotent additive schema inspection in `app/__init__.py` (`_sync_complaints_schema()` + `db.create_all()`), working on both **SQLite** and **PostgreSQL** (`postgres://` URLs are normalized automatically).
+### Step A: Create Free Neon PostgreSQL Database (₹0)
+1. Sign up at **https://neon.tech** (free plan, no credit card required).
+2. Create a project (for example `parkcare`) and copy the **Connection String** (`postgresql://...sslmode=require`).
 
-### Preserving Existing Records Before Moving to Production
-1. Export an atomic local backup before deploying:
-   ```powershell
-   .\venv\Scripts\python.exe -m flask --app wsgi db-stats
-   .\venv\Scripts\python.exe -m flask --app wsgi db-backup
-   ```
-2. If deploying to **Render / Railway with a Persistent Disk mounted at `/var/data`**:
-   - Upload/copy your backed-up `parkcare.db` to `/var/data/parkcare.db` and `app/static/uploads/*` to `/var/data/uploads/` (for example via SSH / SFTP / one-time upload).
-   - Set `DATABASE_URL=sqlite:////var/data/parkcare.db` and `UPLOAD_FOLDER=/var/data/uploads`.
-   - Start Gunicorn — existing users, parks, complaints, assignments, and images remain intact.
-3. If deploying with **PostgreSQL**:
-   - Uncomment or install `psycopg[binary]>=3.2.0` on your Linux host.
-   - Set `DATABASE_URL=postgresql://...` in your hosting environment.
-
----
-
-## 4. Exact Deployment Steps (Render Example)
-
-1. Push your clean repository to GitHub (verify `.env`, `instance/`, `backups/`, and `app/static/uploads/*.png` are ignored by `git status`).
-2. Create a **New Web Service** in Render connected to your repository:
-   - **Runtime:** Python 3
-   - **Build Command:** `pip install -r requirements.txt`
-   - **Start Command:**
-     ```bash
-     gunicorn --bind 0.0.0.0:$PORT --workers 2 --threads 4 --timeout 60 wsgi:app
-     ```
-   - **Health Check Path:** `/health`
-3. Add a **Persistent Disk**:
-   - **Mount Path:** `/var/data`
-   - **Size:** `1 GB` (or higher)
-4. Add all environment variables from Section 2 (`FLASK_ENV=production`, `FLASK_DEBUG=false`, strong `SECRET_KEY`, `DATABASE_URL=sqlite:////var/data/parkcare.db`, `UPLOAD_FOLDER=/var/data/uploads`, `GEMINI_API_KEY=...`).
-5. Trigger deploy and wait until `/health` returns `200 OK` with `"status": "healthy"`.
+### Step B: Deploy on Render Free Web Service (₹0)
+1. Push your clean repository to GitHub (never push `.env`, `instance/`, `backups/`, or `venv/`).
+2. In **Render Dashboard** -> **New +** -> **Blueprint** (or **Web Service**) connected to your GitHub repo:
+   - [render.yaml](render.yaml) automatically configures:
+     - **Plan:** `free` (no paid persistent disk)
+     - **Build Command:** `pip install -r requirements.txt`
+     - **Start Command:** `gunicorn --bind 0.0.0.0:$PORT --workers 1 --threads 4 --preload --timeout 60 wsgi:app`
+     - **Health Check Path:** `/health`
+3. When prompted by Render, enter your two secrets (`sync: false`):
+   - `DATABASE_URL` = your Neon PostgreSQL connection string
+   - `GEMINI_API_KEY` = your Google Gemini API key
+4. Deploy and wait for `/health` to return HTTP `200` (`"status": "healthy"`). ParkCare automatically runs `db.create_all()`, schema checks, and `seed_default_parks()` cleanly on Neon!
 
 ---
 
-## 5. Production Startup Commands
+## 4. Startup Commands
 
-- **Gunicorn (Linux Production / PaaS — matches [`Procfile`](Procfile)):**
+- **Render Production Gunicorn (matches [`Procfile`](Procfile) & [`render.yaml`](render.yaml)):**
   ```bash
-  gunicorn --bind 0.0.0.0:${PORT:-5000} --workers 2 --threads 4 --timeout 60 wsgi:app
+  gunicorn --bind 0.0.0.0:${PORT:-5000} --workers 1 --threads 4 --preload --timeout 60 wsgi:app
   ```
-- **Local Production-Mode Verification (Windows — debug disabled):**
+- **Local Development (Windows SQLite — debug off by default):**
   ```powershell
   .\venv\Scripts\python.exe run.py
   ```
-- **Database Initialization Only:**
+
+---
+
+## 5. Preserving Local SQLite Data & Backups
+
+- Local SQLite data in `instance/parkcare.db` is untouched during preparation and ignored by `.gitignore`.
+- Before upgrading or deploying, inspect counts and create a timestamped backup + JSON snapshot:
   ```powershell
-  .\venv\Scripts\python.exe run.py --init-db
+  .\venv\Scripts\python.exe -m flask --app wsgi db-stats
+  .\venv\Scripts\python.exe -m flask --app wsgi db-backup
   ```
+- Neon Free also includes point-in-time branch/history recovery in the Neon Console, plus `pg_dump "$DATABASE_URL" > parkcare_neon_backup.sql` for local PostgreSQL dumps.
 
 ---
 
-## 6. Post-Deployment Testing Instructions
+## 6. Post-Deployment Verification Checklist
 
-Run automated verification before deploying:
-```powershell
-.\venv\Scripts\python.exe -m unittest discover -s tests -v
-```
-
-Verify the live deployed site:
-1. `GET https://<your-domain>/health` returns HTTP `200` with `"status": "healthy"`, `"uploads_ready": true`, `"ai_configured": true`.
-2. Verify registration/login for Citizen, Worker, and Admin accounts (RBAC blocks cross-role access with `403`).
-3. Submit a Citizen complaint with image upload + GPS pin -> verify image loads on detail view.
-4. Log in as Admin -> verify complaint -> assign Worker -> log in as Worker -> Accept, Start, upload completion photo, Resolve.
-5. Check `/admin/analytics`, `/admin/analytics/export`, and `/admin/reports` for live SQLite metrics and CSV download.
-6. Test ParkCare AI (`/parkcare-ai`) with a park question and follow-up.
+1. `GET https://<your-app>.onrender.com/health` returns `200 OK` with `"status": "healthy"`, `"database": "Connected (POSTGRESQL via Flask-SQLAlchemy)"`, `"media_storage": "database"`, and `"ai_configured": true`.
+2. Citizen registration/login -> submit complaint with photo + GPS pin -> refresh & confirm image loads from PostgreSQL `uploaded_media`.
+3. Admin login -> verify complaint -> assign worker -> check `/admin/analytics`, `/admin/analytics/export`, and `/admin/reports`.
+4. Worker login -> accept, start, upload completion photo, resolve -> confirm image persists and Citizen sees Resolved status.
+5. ParkCare AI (`/parkcare-ai`) answers general and park follow-up questions via Gemini `3.1-flash-lite`.
 
 ---
 
-## 7. Backup & Restore Instructions
+## 7. Troubleshooting
 
-- **Create Atomic Hot Backup + JSON Snapshot:**
-  ```bash
-  FLASK_APP=wsgi.py flask db-backup --output-dir /var/data/backups
-  ```
-  This uses SQLite's online `sqlite3.Connection.backup()` API (safe while Gunicorn is running) to write `parkcare_<timestamp>.db` plus `parkcare_snapshot_<timestamp>.json`.
-- **Backup Uploaded Photos:** Archive `/var/data/uploads` alongside the DB backup (`tar -czf uploads_<date>.tar.gz /var/data/uploads`).
-- **Restore:** Stop Gunicorn workers, copy the verified `parkcare_<timestamp>.db` file to `/var/data/parkcare.db`, verify row counts with `FLASK_APP=wsgi.py flask db-stats`, and restart Gunicorn.
-
----
-
-## 8. Troubleshooting Guide
-
-- **`/health` returns `500` or `"uploads_ready": false`:** Verify `/var/data/uploads` exists and the service user has write permissions (`chmod` / disk mount path matches `UPLOAD_FOLDER`).
-- **Session cookie not saved on login:** If testing over plain `http://` locally instead of HTTPS, set `SESSION_COOKIE_SECURE=false` in `.env` (must remain `true` behind HTTPS in production).
-- **CSRF `400 Bad Request` behind HTTPS reverse proxy:** Confirm `ProxyFix` headers (`X-Forwarded-Proto`) are forwarded by the host and `SECRET_KEY` is identical across all Gunicorn workers (never generate a dynamic `SECRET_KEY` inside `create_app()`).
-- **ParkCare AI returns `Invalid API Key` or `503`:** Confirm `GEMINI_API_KEY` is set in the hosting environment panel without quotes, verify `GEMINI_CHAT_MODEL=gemini-3.1-flash-lite`, and check `/health` shows `"ai_configured": true`.
+- **First request takes ~30–50 seconds after idle time:** Normal behavior on Render Free (container spins down after 15 minutes of inactivity) and Neon Free (compute auto-suspends after 5 minutes). `pool_pre_ping: True` + `pool_recycle: 280` handles wakeups automatically.
+- **Database connection fails:** Verify `DATABASE_URL` includes `?sslmode=require` from Neon and `psycopg[binary]>=3.2.0` installed cleanly during Render build.
+- **Session cookie / login redirect loop locally on HTTP:** Ensure `.env` locally sets `SESSION_COOKIE_SECURE=false` when testing on `http://127.0.0.1:5000`, while Render keeps `SESSION_COOKIE_SECURE=true` over HTTPS.

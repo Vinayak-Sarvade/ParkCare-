@@ -28,12 +28,14 @@ def _env_bool(name: str, default: bool = False) -> bool:
 
 
 def normalize_database_url(raw_url: str | None) -> str:
-    """Normalize provider DATABASE_URL strings (e.g. postgres:// -> postgresql://)."""
+    """Normalize provider DATABASE_URL strings for SQLAlchemy 2.0 + Psycopg 3."""
     cleaned = (raw_url or "").strip()
     if not cleaned:
         return f"sqlite:///{INSTANCE_DIR / 'parkcare.db'}"
     if cleaned.startswith("postgres://"):
-        return "postgresql://" + cleaned[len("postgres://") :]
+        return "postgresql+psycopg://" + cleaned[len("postgres://") :]
+    if cleaned.startswith("postgresql://"):
+        return "postgresql+psycopg://" + cleaned[len("postgresql://") :]
     return cleaned
 
 
@@ -60,11 +62,19 @@ class Config:
         os.environ.get("GEMINI_CHAT_MODEL", "gemini-3.1-flash-lite").strip()
         or "gemini-3.1-flash-lite"
     )
+    GEMINI_TEXT_MODEL = (
+        os.environ.get("GEMINI_TEXT_MODEL", "gemini-3.1-flash-lite").strip()
+        or "gemini-3.1-flash-lite"
+    )
+    GEMINI_VISION_MODEL = (
+        os.environ.get("GEMINI_VISION_MODEL", "gemini-3.1-flash-lite").strip()
+        or "gemini-3.1-flash-lite"
+    )
 
-    # Persistent database configuration (supports mounted SQLite path or PostgreSQL DATABASE_URL)
+    # Persistent database configuration (supports Neon PostgreSQL DATABASE_URL or local SQLite)
     SQLALCHEMY_DATABASE_URI = normalize_database_url(os.environ.get("DATABASE_URL"))
     SQLALCHEMY_TRACK_MODIFICATIONS = False
-    SQLALCHEMY_ENGINE_OPTIONS = {"pool_pre_ping": True}
+    SQLALCHEMY_ENGINE_OPTIONS = {"pool_pre_ping": True, "pool_recycle": 280}
 
     # Session and HTTPS-ready cookie hardening
     SESSION_COOKIE_HTTPONLY = True

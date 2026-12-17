@@ -1,0 +1,128 @@
+{% extends "public_layout.html" %}
+
+{% block title %}Roles | ParkCare{% endblock %}
+
+{% block content %}
+<section class="py-5">
+    <div class="container py-4">
+        <div class="text-center mb-5 lm-reveal">
+            <span class="lm-eyebrow mb-3">
+                <i class="bi bi-diagram-3"></i>
+                Role-Based Access Architecture
+            </span>
+            <h1 class="lm-hero-title mb-3" style="font-size: clamp(2rem, 4.2vw, 3.35rem);">
+                Connected <strong>ParkCare Roles</strong>
+            </h1>
+            <p class="lm-lead mx-auto mb-0">
+                Choose the workspace tailored to your responsibilities across reporting, municipal oversight, and field repairs.
+            </p>
+        </div>
+
+        <div class="row g-4 align-items-stretch">
+            <!-- Admin Card -->
+            <div class="col-12 col-lg-4 lm-reveal lm-delay-1">
+                <div class="lm-glass-card lm-role-card p-4 p-xl-5 h-100 d-flex flex-column justify-content-between">
+                    <div>
+                        <div class="d-flex align-items-center justify-content-between mb-4">
+                            <span class="lm-icon-box">
+                                <i class="bi bi-shield-fill-check"></i>
+                            </span>
+                            <span class="badge rounded-pill border border-secondary text-light px-3 py-1" style="background: rgba(255,255,255,0.06);">
+                                <i class="bi bi-gear me-1"></i>Control Center
+                            </span>
+                        </div>
+                        <h2 class="h4 fw-semibold text-white mb-3">Admin</h2>
+                        <p class="text-secondary mb-4" style="line-height: 1.7;">
+                            Manage parks, monitor complaints, assign workers and oversee maintenance operations.
+                        </p>
+                        <ul class="list-unstyled small text-secondary d-grid gap-2 mb-4">
+                            <li><i class="bi bi-check2 text-white me-2"></i>Live GIS complaint map &amp; analytics</li>
+                            <li><i class="bi bi-check2 text-white me-2"></i>Triage, prioritize &amp; assign crews</li>
+                            <li><i class="bi bi-check2 text-white me-2"></i>Park cleanliness index &amp; CSV reports</li>
+                        </ul>
+                    </div>
+
+                    <a href="{{ url_for('auth.login', role='admin') }}" class="btn btn-lm-primary w-100 justify-content-center">
+                        <span>Admin Login</span>
+                        <i class="bi bi-arrow-right"></i>
+                    </a>
+                </div>
+            </div>
+
+            <!-- Worker Card -->
+            <div class="col-12 col-lg-4 lm-reveal lm-delay-2">
+                <div class="lm-glass-card lm-role-card p-4 p-xl-5 h-100 d-flex flex-column justify-content-between">
+                    <div>
+                        <div class="d-flex align-items-center justify-content-between mb-4">
+                            <span class="lm-icon-box">
+                                <i class="bi bi-wrench-adjustable-circle-fill"></i>
+                            </span>
+                            <span class="badge rounded-pill border border-secondary text-light px-3 py-1" style="background: rgba(255,255,255,0.06);">
+                                <i class="bi bi-tools me-1"></i>Field Crew
+                            </span>
+                        </div>
+                        <h2 class="h4 fw-semibold text-white mb-3">Worker</h2>
+                        <p class="text-secondary mb-4" style="line-height: 1.7;">
+                            View assigned maintenance tasks, update work progress and report completed repairs.
+                        </p>
+                        <ul class="list-unstyled small text-secondary d-grid gap-2 mb-4">
+                            <li><i class="bi bi-check2 text-white me-2"></i>Accept &amp; start assigned park tasks</li>
+                            <li><i class="bi bi-check2 text-white me-2"></i>GPS navigation &amp; task map pins</li>
+                            <li><i class="bi bi-check2 text-white me-2"></i>Upload completion photos &amp; notes</li>
+                        </ul>
+                    </div>
+
+                    <a href="{{ url_for('auth.login', role='worker') }}" class="btn btn-lm-primary w-100 justify-content-center">
+                        <span>Worker Login</span>
+                        <i class="bi bi-arrow-right"></i>
+                    </a>
+                </div>
+            </div>
+
+            <!-- Citizen Card -->
+            <div class="col-12 col-lg-4 lm-reveal lm-delay-3">
+                <div class="lm-glass-card lm-role-card p-4 p-xl-5 h-100 d-flex flex-column justify-content-between">
+                    <div>
+                        <div class="d-flex align-items-center justify-content-between mb-4">
+                            <span class="lm-icon-box">
+                                <i class="bi bi-person-badge-fill"></i>
+                            </span>
+                            <span class="badge rounded-pill border border-secondary text-light px-3 py-1" style="background: rgba(255,255,255,0.06);">
+                                <i class="bi bi-tree me-1"></i>Community
+                            </span>
+                        </div>
+                        <h2 class="h4 fw-semibold text-white mb-3">Citizen</h2>
+                        <p class="text-secondary mb-4" style="line-height: 1.7;">
+                            Report park issues, upload photos and track complaint resolution.
+                        </p>
+                        <ul class="list-unstyled small text-secondary d-grid gap-2 mb-4">
+                            <li><i class="bi bi-check2 text-white me-2"></i>Submit issues with GPS coordinates</li>
+                            <li><i class="bi bi-check2 text-white me-2"></i>Live complaint status timeline</li>
+                            <li><i class="bi bi-check2 text-white me-2"></i>ParkCare AI smart green assistant</li>
+                        </ul>
+                    </div>
+
+                    <a href="{{ url_for('auth.login', role='citizen') }}" class="btn btn-lm-primary w-100 justify-content-center">
+                        <span>Citizen Login</span>
+                        <i class="bi bi-arrow-right"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <div class="text-center mt-5 lm-reveal lm-delay-4">
+            <p class="small text-secondary mb-3">New to ParkCare? Register an account for your role below.</p>
+            <div class="d-flex flex-wrap justify-content-center gap-3">
+                <a href="{{ url_for('auth.register') }}" class="btn btn-lm-glass px-4">
+                    <span>Create New Account</span>
+                    <i class="bi bi-arrow-right"></i>
+                </a>
+                <a href="{{ url_for('main.index') }}" class="btn btn-lm-glass px-4">
+                    <i class="bi bi-arrow-left"></i>
+                    <span>Back to Home</span>
+                </a>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

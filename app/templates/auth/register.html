@@ -1,31 +1,33 @@
-{% extends "base.html" %}
+{% extends "public_layout.html" %}
 
 {% block title %}Register | ParkCare{% endblock %}
 
 {% block content %}
-<section class="py-5">
+<section class="lm-auth-wrap">
     <div class="container">
         <div class="row justify-content-center">
-            <div class="col-12 col-md-9 col-lg-6">
-                <div class="auth-card shadow-sm overflow-hidden">
-                    <div class="auth-card-header p-4 text-white">
-                        <div class="d-flex align-items-center gap-2 mb-1">
-                            <i class="bi bi-person-plus-fill fs-4"></i>
-                            <h1 class="h4 fw-bold mb-0">Create a ParkCare Account</h1>
+            <div class="col-12 col-md-9 col-lg-6 lm-reveal">
+                <div class="lm-auth-card p-4 p-md-5">
+                    <div class="text-center mb-4">
+                        <div class="d-inline-flex align-items-center justify-content-center lm-icon-box mb-3">
+                            <i class="bi bi-person-plus-fill"></i>
                         </div>
-                        <p class="small mb-0 text-white-50">
+                        <h1 class="h3 fw-light text-white mb-1">Create a <strong class="fw-semibold">ParkCare Account</strong></h1>
+                        <p class="small text-secondary mb-0">
                             Join ParkCare to collaborate on public park and garden upkeep.
                         </p>
                     </div>
 
-                    <div class="p-4 bg-white">
-                        <form method="post" action="{{ url_for('auth.register') }}" novalidate>
-                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-                            <div class="mb-3">
-                                <label for="full_name" class="form-label fw-semibold text-forest">Full Name</label>
+                    <form method="post" action="{{ url_for('auth.register') }}" novalidate>
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+                        <div class="mb-3">
+                            <label for="full_name" class="form-label small fw-semibold text-light">Full Name</label>
+                            <div class="input-group lm-input-group">
+                                <span class="input-group-text lm-input-group-text"><i class="bi bi-person"></i></span>
                                 <input
                                     type="text"
-                                    class="form-control"
+                                    class="form-control lm-form-control"
                                     id="full_name"
                                     name="full_name"
                                     value="{{ form_values.full_name }}"
@@ -36,12 +38,15 @@
                                     autocomplete="name"
                                 >
                             </div>
+                        </div>
 
-                            <div class="mb-3">
-                                <label for="email" class="form-label fw-semibold text-forest">Email Address</label>
+                        <div class="mb-3">
+                            <label for="email" class="form-label small fw-semibold text-light">Email Address</label>
+                            <div class="input-group lm-input-group">
+                                <span class="input-group-text lm-input-group-text"><i class="bi bi-envelope"></i></span>
                                 <input
                                     type="email"
-                                    class="form-control"
+                                    class="form-control lm-form-control"
                                     id="email"
                                     name="email"
                                     value="{{ form_values.email }}"
@@ -51,86 +56,94 @@
                                     autocomplete="email"
                                 >
                             </div>
+                        </div>
 
-                            <div class="mb-3">
-                                <label for="role" class="form-label fw-semibold text-forest">Account Role</label>
-                                <select class="form-select" id="role" name="role" required>
-                                    <option value="citizen" {% if form_values.role == 'citizen' %}selected{% endif %}>
-                                        Citizen &mdash; Report and track park issues
-                                    </option>
-                                    <option value="worker" {% if form_values.role == 'worker' %}selected{% endif %}>
-                                        Maintenance Worker &mdash; Handle assigned park repairs
-                                    </option>
-                                    <option value="admin" {% if form_values.role == 'admin' %}selected{% endif %}>
-                                        Municipal Admin &mdash; Manage complaints and teams
-                                    </option>
-                                </select>
-                            </div>
+                        <div class="mb-3">
+                            <label for="role" class="form-label small fw-semibold text-light">Account Role</label>
+                            <select class="form-select lm-form-select" id="role" name="role" required>
+                                <option value="citizen" {% if form_values.role == 'citizen' %}selected{% endif %}>
+                                    Citizen &mdash; Report and track park issues
+                                </option>
+                                <option value="worker" {% if form_values.role == 'worker' %}selected{% endif %}>
+                                    Maintenance Worker &mdash; Handle assigned park repairs
+                                </option>
+                                <option value="admin" {% if form_values.role == 'admin' %}selected{% endif %}>
+                                    Municipal Admin &mdash; Manage complaints and teams
+                                </option>
+                            </select>
+                        </div>
 
-                            <div class="row g-3 mb-4">
-                                <div class="col-md-6">
-                                    <label for="password" class="form-label fw-semibold text-forest">Password</label>
-                                    <div class="input-group">
-                                        <input
-                                            type="password"
-                                            class="form-control"
-                                            id="password"
-                                            name="password"
-                                            placeholder="Min. 6 characters"
-                                            minlength="6"
-                                            required
-                                            autocomplete="new-password"
-                                        >
-                                        <button
-                                            class="btn btn-outline-secondary toggle-password"
-                                            type="button"
-                                            data-target="password"
-                                            aria-label="Show or hide password"
-                                        >
-                                            <i class="bi bi-eye"></i>
-                                        </button>
-                                    </div>
-                                </div>
-                                <div class="col-md-6">
-                                    <label for="confirm_password" class="form-label fw-semibold text-forest">Confirm Password</label>
-                                    <div class="input-group">
-                                        <input
-                                            type="password"
-                                            class="form-control"
-                                            id="confirm_password"
-                                            name="confirm_password"
-                                            placeholder="Re-enter password"
-                                            minlength="6"
-                                            required
-                                            autocomplete="new-password"
-                                        >
-                                        <button
-                                            class="btn btn-outline-secondary toggle-password"
-                                            type="button"
-                                            data-target="confirm_password"
-                                            aria-label="Show or hide confirm password"
-                                        >
-                                            <i class="bi bi-eye"></i>
-                                        </button>
-                                    </div>
+                        <div class="row g-3 mb-4">
+                            <div class="col-md-6">
+                                <label for="password" class="form-label small fw-semibold text-light">Password</label>
+                                <div class="input-group lm-input-group-password">
+                                    <span class="input-group-text lm-input-group-text"><i class="bi bi-lock"></i></span>
+                                    <input
+                                        type="password"
+                                        class="form-control lm-form-control"
+                                        id="password"
+                                        name="password"
+                                        placeholder="Min. 6 characters"
+                                        minlength="6"
+                                        required
+                                        autocomplete="new-password"
+                                    >
+                                    <button
+                                        class="btn lm-toggle-btn toggle-password"
+                                        type="button"
+                                        data-target="password"
+                                        aria-label="Show or hide password"
+                                    >
+                                        <i class="bi bi-eye"></i>
+                                    </button>
                                 </div>
                             </div>
 
-                            <div class="d-grid mb-3">
-                                <button type="submit" class="btn btn-forest py-2">
-                                    <i class="bi bi-check2-circle me-1"></i>
-                                    Create Account
-                                </button>
+                            <div class="col-md-6">
+                                <label for="confirm_password" class="form-label small fw-semibold text-light">Confirm Password</label>
+                                <div class="input-group lm-input-group-password">
+                                    <span class="input-group-text lm-input-group-text"><i class="bi bi-shield-lock"></i></span>
+                                    <input
+                                        type="password"
+                                        class="form-control lm-form-control"
+                                        id="confirm_password"
+                                        name="confirm_password"
+                                        placeholder="Re-enter password"
+                                        minlength="6"
+                                        required
+                                        autocomplete="new-password"
+                                    >
+                                    <button
+                                        class="btn lm-toggle-btn toggle-password"
+                                        type="button"
+                                        data-target="confirm_password"
+                                        aria-label="Show or hide confirm password"
+                                    >
+                                        <i class="bi bi-eye"></i>
+                                    </button>
+                                </div>
                             </div>
-                        </form>
+                        </div>
 
-                        <hr class="my-3">
-                        <p class="text-center small text-forest-muted mb-0">
-                            Already registered?
-                            <a href="{{ url_for('auth.login') }}" class="text-forest fw-semibold text-decoration-none">
-                                Sign in here
-                            </a>
-                        </p>
+                        <div class="d-grid mb-3">
+                            <button type="submit" class="btn btn-lm-primary justify-content-center py-2">
+                                <i class="bi bi-check2-circle"></i>
+                                <span>Create Account</span>
+                            </button>
+                        </div>
+                    </form>
+
+                    <div class="lm-divider my-4"></div>
+
+                    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
+                        <a href="{{ url_for('main.index') }}" class="btn btn-lm-glass btn-sm px-3 py-2">
+                            <i class="bi bi-arrow-left"></i>
+                            <span>Back to Home</span>
+                        </a>
+                        <a href="{{ url_for('auth.login') }}" class="btn btn-lm-glass btn-sm px-3 py-2">
+                            <span>Already registered? Sign In</span>
+                            <i class="bi bi-arrow-right"></i>
+                        </a>
                     </div>
                 </div>
             </div>

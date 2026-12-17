@@ -2,102 +2,172 @@
 
 {% block title %}Admin Dashboard | ParkCare GIS{% endblock %}
 {% block admin_page_title %}Admin Dashboard{% endblock %}
-{% block admin_page_subtitle %}Live GIS Park Monitoring, Resolution SLA &amp; Operations Overview{% endblock %}
+{% block admin_page_subtitle %}Municipal Park Command Center &middot; Live GIS, Citizens, Crews &amp; Analytics{% endblock %}
 
 {% block admin_extra_head %}
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
 {% endblock %}
 
 {% block admin_content %}
+<div class="pc-dashboard-rise pc-iris-halo">
+<!-- Energy Fibres Golden Hero Header -->
+<div class="pc-hero-glass p-4 mb-4 pc-stagger pc-stagger-1">
+    <div class="row align-items-center g-3">
+        <div class="col-12 col-lg-8">
+            <span class="pc-hero-badge mb-2">
+                <i class="fa-solid fa-seedling"></i>
+                Municipal Park Control Center
+            </span>
+            <h1 class="h3 fw-bold mb-1">Welcome, {{ current_user.full_name }}</h1>
+            <p class="text-muted small mb-3">
+                Monitor live park complaints, coordinate maintenance crews, inspect cleanliness indexes, and manage community reports across all municipal gardens.
+            </p>
+            <div class="d-flex flex-wrap gap-2">
+                <a href="{{ url_for('admin.complaints') }}" class="btn btn-sm btn-pc-emerald px-3 py-2">
+                    <i class="fa-solid fa-clipboard-list me-1"></i>Manage Complaints
+                </a>
+                <a href="{{ url_for('admin.parks') }}" class="btn btn-sm btn-pc-glass px-3 py-2">
+                    <i class="fa-solid fa-tree me-1"></i>Manage Parks
+                </a>
+                <a href="{{ url_for('admin.citizens') }}" class="btn btn-sm btn-pc-glass px-3 py-2">
+                    <i class="fa-solid fa-users me-1"></i>Manage Citizens
+                </a>
+                <a href="{{ url_for('admin.workers') }}" class="btn btn-sm btn-pc-glass px-3 py-2">
+                    <i class="fa-solid fa-helmet-safety me-1"></i>Manage Workers
+                </a>
+            </div>
+        </div>
+        <div class="col-12 col-lg-4 d-none d-lg-flex justify-content-end">
+            <!-- 3D Golden Energy Canopy & Telemetry Emblem -->
+            <svg class="pc-3d-emblem" width="168" height="118" viewBox="0 0 180 128" fill="none" aria-hidden="true">
+                <defs>
+                    <linearGradient id="pcHeroTree1" x1="40" y1="14" x2="110" y2="92" gradientUnits="userSpaceOnUse">
+                        <stop offset="0%" stop-color="#F7E6C4"/>
+                        <stop offset="55%" stop-color="#E7BD64"/>
+                        <stop offset="100%" stop-color="#A56E36"/>
+                    </linearGradient>
+                    <linearGradient id="pcHeroTree2" x1="85" y1="24" x2="150" y2="98" gradientUnits="userSpaceOnUse">
+                        <stop offset="0%" stop-color="#E7BD64"/>
+                        <stop offset="100%" stop-color="#6B4423"/>
+                    </linearGradient>
+                    <linearGradient id="pcHeroGround" x1="20" y1="98" x2="160" y2="118" gradientUnits="userSpaceOnUse">
+                        <stop offset="0%" stop-color="#E7BD64" stop-opacity="0.32"/>
+                        <stop offset="100%" stop-color="#A56E36" stop-opacity="0.08"/>
+                    </linearGradient>
+                </defs>
+                <ellipse cx="90" cy="106" rx="70" ry="13" fill="url(#pcHeroGround)"/>
+                <circle cx="122" cy="58" r="27" fill="url(#pcHeroTree2)" opacity="0.88"/>
+                <rect x="119" y="75" width="6" height="28" rx="3" fill="#F7E6C4" opacity="0.5"/>
+                <circle cx="72" cy="52" r="34" fill="url(#pcHeroTree1)"/>
+                <ellipse cx="62" cy="40" rx="13" ry="9" fill="#FFFDF7" opacity="0.22"/>
+                <rect x="68" y="72" width="8" height="32" rx="4" fill="#F7E6C4" opacity="0.72"/>
+                <circle cx="148" cy="30" r="5" fill="#F7E6C4" opacity="0.75"/>
+                <circle cx="32" cy="36" r="3.5" fill="#E7BD64" opacity="0.65"/>
+            </svg>
+        </div>
+    </div>
+</div>
+
 <!-- 1. KPI Summary Cards + Circular Service Level Indicator -->
 <div class="row g-3 mb-4">
     <div class="col-12 col-xl-9">
         <div class="row g-3 h-100">
-            <div class="col-6 col-md-4 col-xl-3">
-                <div class="gis-card gis-kpi-card p-3 h-100">
+            <div class="col-6 col-md-4 col-xl-3 pc-stagger pc-stagger-1">
+                <div class="gis-card pc-glass-card p-3 h-100">
                     <div class="d-flex justify-content-between align-items-start mb-2">
-                        <span class="small text-muted fw-semibold">Total Complaints</span>
-                        <span class="gis-kpi-icon bg-primary-subtle text-royal"><i class="fa-solid fa-clipboard-list"></i></span>
+                        <span class="pc-kpi-label">Total Complaints</span>
+                        <span class="pc-kpi-icon-3d"><i class="fa-solid fa-clipboard-list"></i></span>
                     </div>
-                    <div class="h3 fw-bold text-slate-900 mb-0">{{ stats.total }}</div>
+                    <div class="pc-kpi-value" data-counter="{{ stats.total }}">{{ stats.total }}</div>
                     <div class="small text-muted mt-1">All SQLite records</div>
                 </div>
             </div>
 
-            <div class="col-6 col-md-4 col-xl-3">
-                <div class="gis-card gis-kpi-card p-3 h-100">
+            <div class="col-6 col-md-4 col-xl-3 pc-stagger pc-stagger-2">
+                <div class="gis-card pc-glass-card p-3 h-100">
                     <div class="d-flex justify-content-between align-items-start mb-2">
-                        <span class="small text-muted fw-semibold">Pending Complaints</span>
-                        <span class="gis-kpi-icon bg-warning-subtle text-warning-emphasis"><i class="fa-solid fa-clock"></i></span>
+                        <span class="pc-kpi-label">Pending Complaints</span>
+                        <span class="pc-kpi-icon-3d pc-kpi-icon-3d--amber"><i class="fa-solid fa-clock"></i></span>
                     </div>
-                    <div class="h3 fw-bold text-warning-emphasis mb-0">{{ stats.pending }}</div>
+                    <div class="pc-kpi-value text-warning" data-counter="{{ stats.pending }}">{{ stats.pending }}</div>
                     <div class="small text-muted mt-1">Awaiting field start</div>
                 </div>
             </div>
 
-            <div class="col-6 col-md-4 col-xl-3">
-                <div class="gis-card gis-kpi-card p-3 h-100">
+            <div class="col-6 col-md-4 col-xl-3 pc-stagger pc-stagger-3">
+                <div class="gis-card pc-glass-card p-3 h-100">
                     <div class="d-flex justify-content-between align-items-start mb-2">
-                        <span class="small text-muted fw-semibold">In Progress Complaints</span>
-                        <span class="gis-kpi-icon bg-info-subtle text-info-emphasis"><i class="fa-solid fa-screwdriver-wrench"></i></span>
+                        <span class="pc-kpi-label">In Progress Complaints</span>
+                        <span class="pc-kpi-icon-3d pc-kpi-icon-3d--sky"><i class="fa-solid fa-screwdriver-wrench"></i></span>
                     </div>
-                    <div class="h3 fw-bold text-primary mb-0">{{ stats.in_progress }}</div>
+                    <div class="pc-kpi-value text-info" data-counter="{{ stats.in_progress }}">{{ stats.in_progress }}</div>
                     <div class="small text-muted mt-1">Active field repairs</div>
                 </div>
             </div>
 
-            <div class="col-6 col-md-4 col-xl-3">
-                <div class="gis-card gis-kpi-card p-3 h-100">
+            <div class="col-6 col-md-4 col-xl-3 pc-stagger pc-stagger-4">
+                <div class="gis-card pc-glass-card p-3 h-100">
                     <div class="d-flex justify-content-between align-items-start mb-2">
-                        <span class="small text-muted fw-semibold">Resolved Complaints</span>
-                        <span class="gis-kpi-icon bg-success-subtle text-success"><i class="fa-solid fa-circle-check"></i></span>
+                        <span class="pc-kpi-label">Resolved Complaints</span>
+                        <span class="pc-kpi-icon-3d"><i class="fa-solid fa-circle-check"></i></span>
                     </div>
-                    <div class="h3 fw-bold text-success mb-0">{{ stats.resolved }}</div>
+                    <div class="pc-kpi-value text-success" data-counter="{{ stats.resolved }}">{{ stats.resolved }}</div>
                     <div class="small text-muted mt-1">Resolved &amp; closed</div>
                 </div>
             </div>
 
-            <div class="col-6 col-md-4 col-xl-4">
-                <div class="gis-card gis-kpi-card p-3 h-100">
+            <div class="col-6 col-md-4 col-xl-3 pc-stagger pc-stagger-3">
+                <div class="gis-card pc-glass-card p-3 h-100">
                     <div class="d-flex justify-content-between align-items-start mb-2">
-                        <span class="small text-muted fw-semibold">Rejected Complaints</span>
-                        <span class="gis-kpi-icon bg-danger-subtle text-danger"><i class="fa-solid fa-circle-xmark"></i></span>
+                        <span class="pc-kpi-label">Rejected Complaints</span>
+                        <span class="pc-kpi-icon-3d pc-kpi-icon-3d--rose"><i class="fa-solid fa-circle-xmark"></i></span>
                     </div>
-                    <div class="h3 fw-bold text-danger mb-0">{{ stats.rejected }}</div>
+                    <div class="pc-kpi-value text-danger" data-counter="{{ stats.rejected }}">{{ stats.rejected }}</div>
                     <div class="small text-muted mt-1">Declined with reason</div>
                 </div>
             </div>
 
-            <div class="col-6 col-md-4 col-xl-4">
-                <div class="gis-card gis-kpi-card p-3 h-100">
+            <div class="col-6 col-md-4 col-xl-3 pc-stagger pc-stagger-4">
+                <div class="gis-card pc-glass-card p-3 h-100">
                     <div class="d-flex justify-content-between align-items-start mb-2">
-                        <span class="small text-muted fw-semibold">Total Parks</span>
-                        <span class="gis-kpi-icon bg-success-subtle text-forest"><i class="fa-solid fa-tree"></i></span>
+                        <span class="pc-kpi-label">Total Parks</span>
+                        <span class="pc-kpi-icon-3d pc-kpi-icon-3d--mint"><i class="fa-solid fa-tree"></i></span>
                     </div>
-                    <div class="h3 fw-bold text-forest mb-0">{{ stats.total_parks }}</div>
-                    <div class="small text-muted mt-1">Monitored municipal parks</div>
+                    <div class="pc-kpi-value text-success" data-counter="{{ stats.total_parks }}">{{ stats.total_parks }}</div>
+                    <div class="small text-muted mt-1">Monitored parks</div>
                 </div>
             </div>
 
-            <div class="col-12 col-md-4 col-xl-4">
-                <div class="gis-card gis-kpi-card p-3 h-100">
+            <div class="col-6 col-md-4 col-xl-3 pc-stagger pc-stagger-5">
+                <div class="gis-card pc-glass-card p-3 h-100">
                     <div class="d-flex justify-content-between align-items-start mb-2">
-                        <span class="small text-muted fw-semibold">Active Workers</span>
-                        <span class="gis-kpi-icon bg-primary-subtle text-royal"><i class="fa-solid fa-helmet-safety"></i></span>
+                        <span class="pc-kpi-label">Total Registered Citizens</span>
+                        <span class="pc-kpi-icon-3d pc-kpi-icon-3d--sky"><i class="fa-solid fa-users"></i></span>
                     </div>
-                    <div class="h3 fw-bold text-royal mb-0">{{ stats.active_workers }}</div>
-                    <div class="small text-muted mt-1">{{ stats.workers }} total registered workers</div>
+                    <div class="pc-kpi-value" data-counter="{{ user_stats.citizens }}">{{ user_stats.citizens }}</div>
+                    <div class="small text-muted mt-1">Community accounts</div>
+                </div>
+            </div>
+
+            <div class="col-6 col-md-4 col-xl-3 pc-stagger pc-stagger-6">
+                <div class="gis-card pc-glass-card p-3 h-100">
+                    <div class="d-flex justify-content-between align-items-start mb-2">
+                        <span class="pc-kpi-label">Active Workers</span>
+                        <span class="pc-kpi-icon-3d"><i class="fa-solid fa-helmet-safety"></i></span>
+                    </div>
+                    <div class="pc-kpi-value" data-counter="{{ stats.active_workers }}">{{ stats.active_workers }}</div>
+                    <div class="small text-muted mt-1">{{ stats.workers }} total workers</div>
                 </div>
             </div>
         </div>
     </div>
 
     <!-- Circular Service Level Indicator -->
-    <div class="col-12 col-xl-3">
-        <div class="gis-card p-3 p-md-4 h-100 d-flex flex-column justify-content-between text-center">
+    <div class="col-12 col-xl-3 pc-stagger pc-stagger-4">
+        <div class="gis-card pc-glass-card p-3 p-md-4 h-100 d-flex flex-column justify-content-between text-center">
             <div class="d-flex justify-content-between align-items-center mb-2">
-                <span class="small fw-bold text-slate-900">Service Level</span>
-                <span class="badge bg-primary-subtle text-royal">Live SLA</span>
+                <span class="small fw-bold">Service Level</span>
+                <span class="badge bg-success-subtle text-success">Live SLA</span>
             </div>
 
             {% set pct = stats.service_level_pct %}
@@ -114,7 +184,7 @@
                     ></circle>
                 </svg>
                 <div class="sla-ring-text">
-                    <div class="h4 fw-bold text-royal mb-0">{{ pct }}%</div>
+                    <div class="h4 fw-bold text-success mb-0">{{ pct }}%</div>
                     <div class="text-muted" style="font-size: 0.7rem;">Resolved</div>
                 </div>
             </div>
@@ -122,11 +192,11 @@
             <div class="d-grid gap-1 text-start small mt-2 pt-2 border-top">
                 <div class="d-flex justify-content-between">
                     <span class="text-muted">Submitted Complaints</span>
-                    <strong class="text-slate-900">{{ stats.submitted }}</strong>
+                    <strong class="fw-bold">{{ stats.submitted }}</strong>
                 </div>
                 <div class="d-flex justify-content-between">
                     <span class="text-muted">Verified Complaints</span>
-                    <strong class="text-slate-900">{{ stats.verified }}</strong>
+                    <strong class="fw-bold">{{ stats.verified }}</strong>
                 </div>
                 <div class="d-flex justify-content-between">
                     <span class="text-danger fw-semibold">Critical Priority</span>
@@ -139,16 +209,16 @@
 
 <!-- 2. Live Complaint GIS Map + Notifications & Quick Actions -->
 <div class="row g-3 mb-4">
-    <div class="col-12 col-xl-8">
-        <div class="gis-card overflow-hidden h-100">
-            <div class="p-3 border-bottom bg-white d-flex flex-wrap justify-content-between align-items-center gap-2">
+    <div class="col-12 col-xl-8 pc-stagger pc-stagger-2">
+        <div class="gis-card pc-glass-card overflow-hidden h-100">
+            <div class="p-3 border-bottom d-flex flex-wrap justify-content-between align-items-center gap-2">
                 <div>
-                    <h2 class="h6 fw-bold text-slate-900 mb-0">
-                        <i class="fa-solid fa-satellite-dish text-royal me-2"></i>Live Complaint GIS Map
+                    <h2 class="h6 fw-bold mb-0">
+                        <i class="fa-solid fa-satellite-dish text-success me-2"></i>Live Complaint GIS Map
                     </h2>
                     <div class="small text-muted">Interactive OpenStreetMap plotting municipal parks and citizen reports</div>
                 </div>
-                <a href="{{ url_for('admin.live_monitoring') }}" class="btn btn-outline-primary btn-sm">
+                <a href="{{ url_for('admin.live_monitoring') }}" class="btn btn-pc-glass btn-sm">
                     Expand Map
                 </a>
             </div>
@@ -157,54 +227,54 @@
                 <div class="d-flex flex-wrap gap-3 small text-muted mt-2">
                     <span><i class="fa-solid fa-circle text-success me-1"></i>Parks</span>
                     <span><i class="fa-solid fa-circle text-warning me-1"></i>Submitted / Pending</span>
-                    <span><i class="fa-solid fa-circle text-primary me-1"></i>Verified / Assigned / In Progress</span>
+                    <span><i class="fa-solid fa-circle text-info me-1"></i>Verified / Assigned / In Progress</span>
                     <span><i class="fa-solid fa-circle text-danger me-1"></i>Critical / Rejected</span>
                 </div>
             </div>
         </div>
     </div>
 
-    <div class="col-12 col-xl-4 d-flex flex-column gap-3">
+    <div class="col-12 col-xl-4 d-flex flex-column gap-3 pc-stagger pc-stagger-3">
         <!-- Quick Actions -->
-        <div class="gis-card p-3">
-            <h2 class="h6 fw-bold text-slate-900 mb-3">
-                <i class="fa-solid fa-bolt text-royal me-2"></i>Quick Actions
+        <div class="gis-card pc-glass-card p-3">
+            <h2 class="h6 fw-bold mb-3">
+                <i class="fa-solid fa-bolt text-success me-2"></i>Quick Actions
             </h2>
             <div class="d-grid gap-2">
-                <a href="{{ url_for('admin.complaints', status='Submitted') }}" class="btn btn-royal btn-sm text-start d-flex justify-content-between align-items-center">
+                <a href="{{ url_for('admin.complaints', status='Submitted') }}" class="btn btn-pc-emerald btn-sm text-start d-flex justify-content-between align-items-center">
                     <span><i class="fa-solid fa-check-double fa-fw me-2"></i>Review Submitted Complaints</span>
-                    <span class="badge bg-white text-royal">{{ stats.submitted }}</span>
+                    <span class="badge bg-dark text-white">{{ stats.submitted }}</span>
                 </a>
-                <a href="{{ url_for('admin.complaints', status='Verified') }}" class="btn btn-outline-primary btn-sm text-start d-flex justify-content-between align-items-center">
+                <a href="{{ url_for('admin.complaints', status='Verified') }}" class="btn btn-pc-glass btn-sm text-start d-flex justify-content-between align-items-center">
                     <span><i class="fa-solid fa-user-check fa-fw me-2"></i>Assign Verified Tasks to Workers</span>
-                    <span class="badge bg-primary-subtle text-royal">{{ stats.verified }}</span>
+                    <span class="badge bg-success-subtle text-success">{{ stats.verified }}</span>
                 </a>
-                <a href="{{ url_for('admin.parks') }}" class="btn btn-outline-secondary btn-sm text-start">
-                    <i class="fa-solid fa-tree fa-fw me-2 text-forest"></i>Inspect Park Cleanliness Index
+                <a href="{{ url_for('admin.parks') }}" class="btn btn-pc-glass btn-sm text-start">
+                    <i class="fa-solid fa-tree fa-fw me-2 text-success"></i>Inspect Park Cleanliness Index
                 </a>
-                <a href="{{ url_for('admin.export_reports_csv') }}" class="btn btn-outline-secondary btn-sm text-start">
+                <a href="{{ url_for('admin.export_reports_csv') }}" class="btn btn-pc-glass btn-sm text-start">
                     <i class="fa-solid fa-file-csv fa-fw me-2 text-success"></i>Download Complaint CSV Report
                 </a>
             </div>
         </div>
 
         <!-- Notifications Panel -->
-        <div class="gis-card p-3 flex-grow-1">
+        <div class="gis-card pc-glass-card p-3 flex-grow-1">
             <div class="d-flex justify-content-between align-items-center mb-2">
-                <h2 class="h6 fw-bold text-slate-900 mb-0">
-                    <i class="fa-solid fa-bell text-royal me-2"></i>Notifications
+                <h2 class="h6 fw-bold mb-0">
+                    <i class="fa-solid fa-bell text-success me-2"></i>Notifications
                 </h2>
-                <a href="{{ url_for('admin.notifications') }}" class="small text-royal text-decoration-none">All</a>
+                <a href="{{ url_for('admin.notifications') }}" class="small text-success text-decoration-none">All</a>
             </div>
             {% if admin_alerts and admin_alerts['items'] %}
             <div class="list-group list-group-flush small">
                 {% for alert in admin_alerts['items'][:4] %}
                 <a
                     href="{{ url_for('admin.complaint_detail', complaint_id=alert.complaint.id) }}"
-                    class="list-group-item list-group-item-action px-0 py-2"
+                    class="list-group-item list-group-item-action px-2 py-2 rounded-3 mb-1"
                 >
                     <div class="d-flex justify-content-between align-items-center">
-                        <strong class="text-royal">{{ alert.complaint.complaint_number }}</strong>
+                        <strong class="text-success">{{ alert.complaint.complaint_number }}</strong>
                         <span class="badge {% if alert.type == 'critical' %}bg-danger-subtle text-danger{% else %}bg-warning-subtle text-warning-emphasis{% endif %}">
                             {{ alert.badge }}
                         </span>
@@ -221,13 +291,13 @@
 </div>
 
 <!-- 3. Analytics Section (Chart.js with Date-Range & Trend Granularity Filter) -->
-<div class="gis-card p-3 p-md-4 mb-4">
+<div class="gis-card pc-glass-card p-3 p-md-4 mb-4 pc-stagger pc-stagger-4">
     <div class="d-flex flex-column flex-lg-row justify-content-between align-items-lg-center gap-3 mb-3 pb-3 border-bottom">
         <div>
-            <h2 class="h5 fw-bold text-slate-900 mb-0">
-                <i class="fa-solid fa-chart-pie text-royal me-2"></i>Operational Analytics
+            <h2 class="h5 fw-bold mb-0">
+                <i class="fa-solid fa-chart-pie text-success me-2"></i>Operational Analytics
             </h2>
-            <p class="small text-muted mb-0">Filter complaint trends, category breakdown, statuses, and park cleanliness live from SQLite</p>
+            <p class="small text-muted mb-0">Live SQLite charts covering trends, category breakdown, status distribution, parks, and workers</p>
         </div>
         <form id="dashboardAnalyticsFilter" method="get" action="{{ url_for('admin.dashboard') }}" class="d-flex flex-wrap align-items-end gap-2">
             <div>
@@ -246,33 +316,45 @@
                 <label for="dashEndDate" class="form-label small text-muted mb-1">To</label>
                 <input type="date" id="dashEndDate" name="end_date" value="{{ end_date }}" class="form-control form-control-sm">
             </div>
-            <button type="submit" class="btn btn-royal btn-sm px-3">Apply</button>
+            <button type="submit" class="btn btn-pc-emerald btn-sm px-3">Apply</button>
         </form>
     </div>
 
     <div class="row g-4">
         <div class="col-12 col-lg-6">
-            <div class="border rounded-3 p-3 bg-white h-100">
-                <h3 class="h6 fw-bold text-slate-900 mb-3">Complaint Trend ({{ trend_granularity|capitalize }})</h3>
+            <div class="border rounded-4 p-3 h-100" style="background: rgba(14, 9, 4, 0.72);">
+                <h3 class="h6 fw-bold mb-3">Complaint Trend ({{ trend_granularity|capitalize }})</h3>
                 <canvas id="dashTrendChart" height="190"></canvas>
             </div>
         </div>
         <div class="col-12 col-lg-6">
-            <div class="border rounded-3 p-3 bg-white h-100">
-                <h3 class="h6 fw-bold text-slate-900 mb-3">Category-Wise Complaints</h3>
-                <canvas id="dashCategoryChart" height="190"></canvas>
-            </div>
-        </div>
-        <div class="col-12 col-lg-6">
-            <div class="border rounded-3 p-3 bg-white h-100">
-                <h3 class="h6 fw-bold text-slate-900 mb-3">Complaint Status Distribution</h3>
+            <div class="border rounded-4 p-3 h-100" style="background: rgba(14, 9, 4, 0.72);">
+                <h3 class="h6 fw-bold mb-3">Complaint Status Distribution</h3>
                 <canvas id="dashStatusChart" height="190"></canvas>
             </div>
         </div>
         <div class="col-12 col-lg-6">
-            <div class="border rounded-3 p-3 bg-white h-100">
-                <h3 class="h6 fw-bold text-slate-900 mb-3">Park Cleanliness Performance Index</h3>
+            <div class="border rounded-4 p-3 h-100" style="background: rgba(14, 9, 4, 0.72);">
+                <h3 class="h6 fw-bold mb-3">Monthly Complaint Trends</h3>
+                <canvas id="dashMonthlyTrendChart" height="190"></canvas>
+            </div>
+        </div>
+        <div class="col-12 col-lg-6">
+            <div class="border rounded-4 p-3 h-100" style="background: rgba(14, 9, 4, 0.72);">
+                <h3 class="h6 fw-bold mb-3">Category-Wise Complaints</h3>
+                <canvas id="dashCategoryChart" height="190"></canvas>
+            </div>
+        </div>
+        <div class="col-12 col-lg-6">
+            <div class="border rounded-4 p-3 h-100" style="background: rgba(14, 9, 4, 0.72);">
+                <h3 class="h6 fw-bold mb-3">Park Cleanliness Performance Index</h3>
                 <canvas id="dashCleanlinessChart" height="190"></canvas>
+            </div>
+        </div>
+        <div class="col-12 col-lg-6">
+            <div class="border rounded-4 p-3 h-100" style="background: rgba(14, 9, 4, 0.72);">
+                <h3 class="h6 fw-bold mb-3">Worker Task Completion Statistics</h3>
+                <canvas id="dashWorkerChart" height="190"></canvas>
             </div>
         </div>
     </div>
@@ -280,17 +362,17 @@
 
 <!-- 4. Park-Wise Monitoring & Worker Performance Overview -->
 <div class="row g-3 mb-4">
-    <div class="col-12 col-lg-6">
-        <div class="gis-card overflow-hidden h-100">
-            <div class="p-3 border-bottom bg-white d-flex justify-content-between align-items-center">
-                <h2 class="h6 fw-bold text-slate-900 mb-0">
-                    <i class="fa-solid fa-tree text-forest me-2"></i>Park Cleanliness Index
+    <div class="col-12 col-lg-6 pc-stagger pc-stagger-4">
+        <div class="gis-card pc-glass-card overflow-hidden h-100">
+            <div class="p-3 border-bottom d-flex justify-content-between align-items-center">
+                <h2 class="h6 fw-bold mb-0">
+                    <i class="fa-solid fa-tree text-success me-2"></i>Park Cleanliness Index
                 </h2>
-                <a href="{{ url_for('admin.parks') }}" class="small text-royal text-decoration-none">All Parks</a>
+                <a href="{{ url_for('admin.parks') }}" class="small text-success text-decoration-none">All Parks</a>
             </div>
             <div class="table-responsive">
                 <table class="table table-sm table-hover align-middle mb-0">
-                    <thead class="table-light small text-muted">
+                    <thead>
                         <tr>
                             <th class="ps-3">Park Name</th>
                             <th>Open</th>
@@ -301,7 +383,7 @@
                     <tbody>
                         {% for pm in park_metrics %}
                         <tr>
-                            <td class="ps-3 small fw-semibold text-slate-900">{{ pm.park.name }}</td>
+                            <td class="ps-3 small fw-semibold">{{ pm.park.name }}</td>
                             <td class="small">{{ pm.open_complaints }}</td>
                             <td class="small text-success fw-semibold">{{ pm.resolved_complaints }}</td>
                             <td class="pe-3">
@@ -327,18 +409,18 @@
         </div>
     </div>
 
-    <div class="col-12 col-lg-6">
-        <div class="gis-card overflow-hidden h-100">
-            <div class="p-3 border-bottom bg-white d-flex justify-content-between align-items-center">
-                <h2 class="h6 fw-bold text-slate-900 mb-0">
-                    <i class="fa-solid fa-helmet-safety text-royal me-2"></i>Worker Performance Overview
+    <div class="col-12 col-lg-6 pc-stagger pc-stagger-5">
+        <div class="gis-card pc-glass-card overflow-hidden h-100">
+            <div class="p-3 border-bottom d-flex justify-content-between align-items-center">
+                <h2 class="h6 fw-bold mb-0">
+                    <i class="fa-solid fa-helmet-safety text-success me-2"></i>Worker Performance Overview
                 </h2>
-                <a href="{{ url_for('admin.workers') }}" class="small text-royal text-decoration-none">Manage Workers</a>
+                <a href="{{ url_for('admin.workers') }}" class="small text-success text-decoration-none">Manage Workers</a>
             </div>
             {% if worker_summaries %}
             <div class="table-responsive">
                 <table class="table table-sm table-hover align-middle mb-0">
-                    <thead class="table-light small text-muted">
+                    <thead>
                         <tr>
                             <th class="ps-3">Worker</th>
                             <th>Status</th>
@@ -351,7 +433,7 @@
                         {% for ws in worker_summaries %}
                         <tr>
                             <td class="ps-3 small fw-semibold">
-                                <a href="{{ url_for('admin.worker_detail', worker_id=ws.worker.id) }}" class="text-decoration-none text-royal">
+                                <a href="{{ url_for('admin.worker_detail', worker_id=ws.worker.id) }}" class="text-decoration-none text-success">
                                     {{ ws.worker.full_name }}
                                 </a>
                             </td>
@@ -376,11 +458,11 @@
 </div>
 
 <!-- 5. Recent Complaints Table with Working Search & Status Filter -->
-<div class="gis-card overflow-hidden">
-    <div class="p-3 p-md-4 border-bottom bg-white d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
+<div class="gis-card pc-glass-card overflow-hidden pc-stagger pc-stagger-5">
+    <div class="p-3 p-md-4 border-bottom d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
         <div>
-            <h2 class="h5 fw-bold text-slate-900 mb-0">Recent Complaints</h2>
-            <div class="small text-muted">Latest citizen reports with category icons, status badges, and quick filtering</div>
+            <h2 class="h5 fw-bold mb-0">Recent Complaints</h2>
+            <div class="small text-muted">Latest citizen reports with category icons, status badges, and live filtering</div>
         </div>
         <div class="d-flex flex-wrap gap-2 align-items-center">
             <input
@@ -401,14 +483,14 @@
                 <option value="Closed">Closed</option>
                 <option value="Rejected">Rejected</option>
             </select>
-            <a href="{{ url_for('admin.complaints') }}" class="btn btn-royal btn-sm">Full Queue</a>
+            <a href="{{ url_for('admin.complaints') }}" class="btn btn-pc-emerald btn-sm">Full Queue</a>
         </div>
     </div>
 
     {% if recent_complaints %}
     <div class="table-responsive">
         <table class="table table-hover align-middle mb-0" id="recentComplaintsTable">
-            <thead class="table-light small text-muted text-uppercase">
+            <thead>
                 <tr>
                     <th class="ps-4">Complaint ID</th>
                     <th>Citizen Name</th>
@@ -423,11 +505,11 @@
             <tbody>
                 {% for item in recent_complaints %}
                 <tr data-status="{{ item.status }}">
-                    <td class="ps-4 fw-semibold text-royal">{{ item.complaint_number }}</td>
+                    <td class="ps-4 fw-semibold text-success">{{ item.complaint_number }}</td>
                     <td class="small">{{ item.citizen.full_name if item.citizen else 'Unknown' }}</td>
                     <td class="small">{{ item.resolved_park_name }}</td>
                     <td class="small">
-                        <i class="{{ get_category_icon(item.category) }} text-royal me-1"></i>
+                        <i class="{{ get_category_icon(item.category) }} text-success me-1"></i>
                         {{ item.category }}
                     </td>
                     <td class="small text-muted">{{ item.created_at.strftime('%b %d, %Y') }}</td>
@@ -440,7 +522,7 @@
                         </span>
                     </td>
                     <td class="pe-4 text-end">
-                        <a href="{{ url_for('admin.complaint_detail', complaint_id=item.id) }}" class="btn btn-outline-primary btn-sm">
+                        <a href="{{ url_for('admin.complaint_detail', complaint_id=item.id) }}" class="btn btn-pc-glass btn-sm">
                             View Details
                         </a>
                     </td>
@@ -450,12 +532,13 @@
         </table>
     </div>
     {% else %}
-    <div class="p-4 p-md-5 text-center bg-white">
-        <i class="fa-solid fa-inbox fs-2 text-muted mb-2"></i>
-        <h3 class="h6 fw-bold text-slate-900 mb-1">No Complaints Recorded Yet</h3>
+    <div class="p-4 p-md-5 text-center">
+        <i class="fa-solid fa-inbox fs-2 text-success mb-2 d-block"></i>
+        <h3 class="h6 fw-bold mb-1">No Complaints Recorded Yet</h3>
         <p class="small text-muted mb-0">Citizen submissions will appear here automatically.</p>
     </div>
     {% endif %}
+</div>
 </div>
 {% endblock %}
 
